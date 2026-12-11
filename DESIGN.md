@@ -43,8 +43,10 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
 
 - Idea: the block's collision depends on the entity trying to pass (Minecraft passes the entity to the collision check,
   as scaffolding does): empty for allowed animals, solid for the rest.
-- **Risk to check early:** mob path-finding rates blocks without knowing which mob is asking, so animals may treat the
-  gate as a wall even when allowed through. Needs a look at the 26.3 path-finding code.
+- **Path-finding (checked in 26.3, 2026-12-12):** the level-wide path cache rates a block the same for every mob, but
+  `WalkNodeEvaluator` asks per mob (`getPathTypeOfMob(context, x, y, z, mob)`, with a per-mob cache). A small mixin
+  there can rate the gate open for allowed animals and blocked for the rest, so allowed animals plan routes through it
+  and the others don't try. Risk resolved, pending a test.
 
 ## 5. Open questions
 
