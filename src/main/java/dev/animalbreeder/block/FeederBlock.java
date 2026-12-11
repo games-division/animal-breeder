@@ -71,8 +71,9 @@ public class FeederBlock extends BaseEntityBlock {
 	}
 
 	/**
-	 * Lengthwise along the player's facing; placed against the end of a trough of the same kind, it continues that
-	 * trough (like a second chest). Joins with same-kind troughs on its axis at either end.
+	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind (and, for
+	 * Breeders, the same animal), it continues that trough. Like chests, troughs join in **pairs** (owner,
+	 * 2026-12-12: a joined trough shows one combined inventory): a trough that is already joined takes no third.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
@@ -84,24 +85,54 @@ public class FeederBlock extends BaseEntityBlock {
 				axis = face.getAxis();
 			}
 		}
-		return joined(defaultBlockState().setValue(AXIS, axis), ctx.getLevel(), ctx.getClickedPos());
+		BlockState state = defaultBlockState().setValue(AXIS, axis);
+		net.minecraft.world.item.Item key = ctx.getItemInHand().get(dev.animalbreeder.registry.ModComponents.BREEDER_KEY);
+		for (Direction d : new Direction[]{negative(axis), negative(axis).getOpposite()}) {
+			BlockPos n = ctx.getClickedPos().relative(d);
+			BlockState other = ctx.getLevel().getBlockState(n);
+			if (other.is(this) && other.getValue(AXIS) == axis && !isJoined(other)
+					&& ctx.getLevel().getBlockEntity(n) instanceof FeederBlockEntity be && be.key() == key) {
+				return state.setValue(d == negative(axis) ? NEG : POS, true);
+			}
+		}
+		return state;
 	}
 
-	private BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
-		Direction.Axis axis = state.getValue(AXIS);
-		Direction neg = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE);
-		return state.setValue(NEG, joins(state, level.getBlockState(pos.relative(neg))))
-				.setValue(POS, joins(state, level.getBlockState(pos.relative(neg.getOpposite()))));
+	private static Direction negative(Direction.Axis axis) {
+		return Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE);
 	}
 
-	private boolean joins(BlockState state, BlockState other) {
-		return other.is(this) && other.getValue(AXIS) == state.getValue(AXIS);
+	public static boolean isJoined(BlockState state) {
+		return state.getValue(NEG) || state.getValue(POS);
 	}
 
+	/** The other half of a joined trough, or null. */
+	public static Direction partnerDir(BlockState state) {
+		Direction neg = negative(state.getValue(AXIS));
+		return state.getValue(NEG) ? neg : state.getValue(POS) ? neg.getOpposite() : null;
+	}
+
+	/** Does {@code other} (on side {@code dir} of a trough with this state) point back at it? */
+	private boolean pointsBack(BlockState state, Direction dir, BlockState other) {
+		if (!other.is(this) || other.getValue(AXIS) != state.getValue(AXIS)) {
+			return false;
+		}
+		return other.getValue(dir.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? POS : NEG);
+	}
+
+	/** Pairs keep while both halves point at each other; a lone trough joins a new neighbour that points at it. */
 	@Override
 	protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
 			BlockPos pos, Direction dir, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
-		return dir.getAxis() == state.getValue(AXIS) ? joined(state, level, pos) : state;
+		if (dir.getAxis() != state.getValue(AXIS)) {
+			return state;
+		}
+		BooleanProperty side = dir.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? NEG : POS;
+		boolean back = pointsBack(state, dir, neighborState);
+		if (state.getValue(side)) {
+			return back ? state : state.setValue(side, false);
+		}
+		return !isJoined(state) && back ? state.setValue(side, true) : state;
 	}
 
 	@Override
@@ -141,7 +172,7 @@ public class FeederBlock extends BaseEntityBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof FeederBlockEntity be) {
-			player.openMenu(be);
+			player.openMenu(be.menuProvider()); // a joined pair opens as one 54-slot trough
 		}
 		return InteractionResult.SUCCESS;
 	}

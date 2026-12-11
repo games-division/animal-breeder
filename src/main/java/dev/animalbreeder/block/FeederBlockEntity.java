@@ -89,11 +89,16 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	private void feed(ServerLevel level, BlockPos pos, boolean steer) {
-		if (isEmpty()) {
+		if (getBlockState().getValue(FeederBlock.NEG)) {
+			return; // the positive half of a pair: the negative half feeds for both
+		}
+		FeederBlockEntity partner = partner();
+		net.minecraft.world.Container food = partner == null ? this : new net.minecraft.world.CompoundContainer(this, partner);
+		if (food.isEmpty()) {
 			return;
 		}
-		Vec3 centre = Vec3.atBottomCenterOf(pos);
-		AABB area = new AABB(pos).inflate(RANGE, 4, RANGE);
+		List<BlockPos> pieces = partner == null ? List.of(pos) : List.of(pos, partner.getBlockPos());
+		AABB area = new AABB(pos).minmax(new AABB(pieces.get(pieces.size() - 1))).inflate(RANGE, 4, RANGE);
 		List<Animal> animals = level.getEntitiesOfClass(Animal.class, area, Animal::isAlive);
 		boolean nursery = kind() == FeederBlock.Kind.NURSERY;
 		if (nursery && lastFed.size() > 64) {
@@ -105,7 +110,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		Map<EntityType<?>, Integer> pairable = new HashMap<>(); // ready to be fed + already in love
 		for (Animal a : animals) {
 			count.merge(a.getType(), 1, Integer::sum);
-			if (!nursery && (a.isInLove() || (readyToBreed(a) && foodSlot(a) >= 0))) {
+			if (!nursery && (a.isInLove() || (readyToBreed(a) && foodSlot(a, food) >= 0))) {
 				pairable.merge(a.getType(), 1, Integer::sum);
 			}
 		}
@@ -123,18 +128,25 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 			} else if (!readyToBreed(a) || count.get(a.getType()) >= CAP || pairable.getOrDefault(a.getType(), 0) < 2) {
 				continue;
 			}
-			int slot = foodSlot(a);
+			int slot = foodSlot(a, food);
 			if (slot < 0) {
 				continue;
 			}
+			BlockPos nearest = pieces.get(0);
+			for (BlockPos p : pieces) {
+				if (a.distanceToSqr(Vec3.atBottomCenterOf(p)) < a.distanceToSqr(Vec3.atBottomCenterOf(nearest))) {
+					nearest = p;
+				}
+			}
+			Vec3 centre = Vec3.atBottomCenterOf(nearest);
 			double dx = a.getX() - centre.x, dz = a.getZ() - centre.z;
 			if (dx * dx + dz * dz <= REACH * REACH && Math.abs(a.getY() - centre.y) <= 1.5) {
-				eat(level, a, slot, nursery);
+				eat(level, a, food, slot, nursery);
 				if (nursery) {
 					lastFed.put(a.getUUID(), level.getGameTime());
 				}
 			} else if (steer) {
-				steer(a, pos);
+				steer(a, nearest);
 			}
 		}
 	}
@@ -151,9 +163,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	/** The first slot holding food this animal breeds on (Breeder) or eats (Nursery), or -1. */
-	private int foodSlot(Animal a) {
-		for (int i = 0; i < SIZE; i++) {
-			ItemStack s = items.get(i);
+	private static int foodSlot(Animal a, net.minecraft.world.Container food) {
+		for (int i = 0; i < food.getContainerSize(); i++) {
+			ItemStack s = food.getItem(i);
 			if (!s.isEmpty() && breedsOn(a, s)) {
 				return i;
 			}
@@ -173,13 +185,13 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		return a.isFood(s);
 	}
 
-	private void eat(ServerLevel level, Animal a, int slot, boolean nursery) {
-		ItemStack s = items.get(slot);
+	private void eat(ServerLevel level, Animal a, net.minecraft.world.Container food, int slot, boolean nursery) {
+		ItemStack s = food.getItem(slot);
 		boolean bucket = s.is(Items.TROPICAL_FISH_BUCKET); // axolotl food: the bucket comes back with water
 		s.shrink(1);
 		if (bucket) {
 			if (s.isEmpty()) {
-				items.set(slot, new ItemStack(Items.WATER_BUCKET));
+				food.setItem(slot, new ItemStack(Items.WATER_BUCKET));
 			} else {
 				net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
 						new ItemStack(Items.WATER_BUCKET));
@@ -192,7 +204,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		}
 		a.getNavigation().stop();
 		level.playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.5f, 1.0f);
-		setChanged();
+		food.setChanged();
 	}
 
 	/** Walk the animal to the trough: navigation for goal-driven animals, a walk target for brain-driven ones. */
@@ -204,6 +216,35 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (path != null) {
 			a.getNavigation().moveTo(path, 1.0);
 		}
+	}
+
+	// ---- pairs ----------------------------------------------------------------------------------------------
+
+	/** The other half of a joined trough (both halves pointing at each other), or null. */
+	public FeederBlockEntity partner() {
+		if (level == null) {
+			return null;
+		}
+		net.minecraft.core.Direction d = FeederBlock.partnerDir(getBlockState());
+		if (d == null) {
+			return null;
+		}
+		BlockPos p = worldPosition.relative(d);
+		BlockState other = level.getBlockState(p);
+		return other.is(getBlockState().getBlock()) && FeederBlock.partnerDir(other) == d.getOpposite()
+				&& level.getBlockEntity(p) instanceof FeederBlockEntity be ? be : null;
+	}
+
+	/** What opening this trough shows: itself, or both halves of a pair as one 54-slot trough (negative half first). */
+	public net.minecraft.world.MenuProvider menuProvider() {
+		FeederBlockEntity partner = partner();
+		if (partner == null) {
+			return this;
+		}
+		boolean first = getBlockState().getValue(FeederBlock.POS);
+		net.minecraft.world.Container both = first ? new net.minecraft.world.CompoundContainer(this, partner)
+				: new net.minecraft.world.CompoundContainer(partner, this);
+		return new net.minecraft.world.SimpleMenuProvider((id, inv, player) -> ChestMenu.sixRows(id, inv, both), getDisplayName());
 	}
 
 	// ---- key, container, saving ----------------------------------------------------------------------------
