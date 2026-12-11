@@ -8,14 +8,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "animal_breeder:breeder",
-          "modifier": {
-            "source": "block_entity",
-            "include": [
-              "animal_breeder:breeder_key"
-            ],
-            "type": "minecraft:copy_components"
-          }
+          "name": "animal_breeder:breeder"
         }
       ],
       "rolls": 1

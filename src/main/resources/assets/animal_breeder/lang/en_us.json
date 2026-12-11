@@ -1,6 +1,6 @@
 {
-  "block.animal_breeder.breeder": "Universal Breeder",
-  "block.animal_breeder.breeder.for": "%s Breeder",
+  "block.animal_breeder.breeder": "Breeder",
+  "block.animal_breeder.filtered_breeder": "Filtered Breeder",
   "block.animal_breeder.nursery": "Nursery",
   "itemGroup.animal_breeder": "Animal Breeder"
 }

@@ -2,6 +2,11 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.2.0 (2026-12-12)
+- **One Breeder for every animal**: the Breeder feeds any animal it has food for, and its recipe no longer needs a golden apple (planks in a U with slabs along the bottom).
+- **Filtered Breeder** (a Breeder plus an item frame): it has a frame built into both long sides. Right-click a frame with an item to put one in, and with an empty hand to take it out. An animal's key item (wheat for cows, wool for sheep...) means that animal only; any other item means the animals that breed on it (carrots: pigs and rabbits). An empty frame feeds any animal. A joined pair feeds what either frame allows. Breaking it drops the frame's item.
+- The per-animal Breeders and their recipes are gone (the Filtered Breeder replaces them). Old ones from 0.1.x work as plain Breeders.
+
 ## 0.1.3 (2026-12-12)
 - **Joined troughs share one inventory**, like a double chest: troughs now join in pairs, and opening either half shows both (54 slots). The pair feeds as one trough, using food from either half. A trough that is already joined takes no third; Breeders only join Breeders for the same animal. Hoppers and pipes still fill each half.
 

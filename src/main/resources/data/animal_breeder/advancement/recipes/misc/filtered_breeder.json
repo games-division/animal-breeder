@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipes": "animal_breeder:breeder_turtle"
+        "recipes": "animal_breeder:filtered_breeder"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
@@ -11,7 +11,17 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:seagrass"
+            "items": "animal_breeder:breeder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_item_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:item_frame"
           }
         ]
       },
@@ -21,12 +31,13 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_item_0"
+      "has_item_0",
+      "has_item_1"
     ]
   ],
   "rewards": {
     "recipes": [
-      "animal_breeder:breeder_turtle"
+      "animal_breeder:filtered_breeder"
     ]
   }
 }

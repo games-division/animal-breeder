@@ -34,7 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * faster). 27 slots of food, like a barrel. The trough runs along its axis (the player's facing when placed).
  */
 public class FeederBlock extends BaseEntityBlock {
-	public enum Kind { BREEDER, NURSERY }
+	/** BREEDER: any animal it has food for; FILTERED: a Breeder with a frame on its long sides that sets the animal. */
+	public enum Kind { BREEDER, FILTERED, NURSERY }
 
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 	/** Joined to the trough on its negative end (west / north) or positive end (east / south): that end wall is gone. */
@@ -71,8 +72,8 @@ public class FeederBlock extends BaseEntityBlock {
 	}
 
 	/**
-	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind (and, for
-	 * Breeders, the same animal), it continues that trough. Like chests, troughs join in **pairs** (owner,
+	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind, it continues
+	 * that trough. Like chests, troughs join in **pairs** (owner,
 	 * 2026-12-12: a joined trough shows one combined inventory): a trough that is already joined takes no third.
 	 */
 	@Override
@@ -86,12 +87,11 @@ public class FeederBlock extends BaseEntityBlock {
 			}
 		}
 		BlockState state = defaultBlockState().setValue(AXIS, axis);
-		net.minecraft.world.item.Item key = ctx.getItemInHand().get(dev.animalbreeder.registry.ModComponents.BREEDER_KEY);
 		for (Direction d : new Direction[]{negative(axis), negative(axis).getOpposite()}) {
 			BlockPos n = ctx.getClickedPos().relative(d);
 			BlockState other = ctx.getLevel().getBlockState(n);
 			if (other.is(this) && other.getValue(AXIS) == axis && !isJoined(other)
-					&& ctx.getLevel().getBlockEntity(n) instanceof FeederBlockEntity be && be.key() == key) {
+					) {
 				return state.setValue(d == negative(axis) ? NEG : POS, true);
 			}
 		}
@@ -169,8 +169,40 @@ public class FeederBlock extends BaseEntityBlock {
 		return state.getValue(AXIS) == Direction.Axis.X ? COLLISION_X : COLLISION_Z;
 	}
 
+	/** Did the click land on the frame (a Filtered Breeder's long side, outside face)? */
+	private boolean onFrame(BlockState state, BlockHitResult hit) {
+		Direction face = hit.getDirection();
+		return kind == Kind.FILTERED && face.getAxis().isHorizontal() && face.getAxis() != state.getValue(AXIS);
+	}
+
+	/** An item on the frame puts one in (like an item frame), if the frame is empty; anything else opens the trough. */
+	@Override
+	protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		if (!onFrame(state, hit) || !(level.getBlockEntity(pos) instanceof FeederBlockEntity be) || !be.filter().isEmpty()) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (!level.isClientSide()) {
+			be.setFilter(stack.copyWithCount(1));
+			stack.consume(1, player);
+			level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (onFrame(state, hit) && level.getBlockEntity(pos) instanceof FeederBlockEntity framed && !framed.filter().isEmpty()) {
+			if (!level.isClientSide()) { // empty hand on a filled frame: take the item back
+				net.minecraft.world.item.ItemStack out = framed.filter();
+				framed.setFilter(net.minecraft.world.item.ItemStack.EMPTY);
+				if (!player.addItem(out)) {
+					Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, out);
+				}
+				level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof FeederBlockEntity be) {
 			player.openMenu(be.menuProvider()); // a joined pair opens as one 54-slot trough
 		}

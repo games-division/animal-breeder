@@ -1,15 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "group": "animal_breeder:breeder",
   "key": {
     "P": "#minecraft:planks",
-    "S": "#minecraft:wooden_slabs",
-    "F": "minecraft:golden_apple"
+    "S": "#minecraft:wooden_slabs"
   },
   "pattern": [
     "P P",
-    "PFP",
+    "P P",
     "SSS"
   ],
   "result": {

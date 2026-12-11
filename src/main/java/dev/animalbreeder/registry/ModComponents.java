@@ -14,7 +14,7 @@ import net.minecraft.world.item.Item;
 public final class ModComponents {
 	private ModComponents() {}
 
-	/** A Breeder's animal key (see AnimalKeys). Missing = Universal Breeder (any animal). Kept through break and place. */
+	/** Retired (0.1.x per-animal Breeders, replaced by the Filtered Breeder in 0.2.0). Still registered so old items load. */
 	public static final DataComponentType<Item> BREEDER_KEY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
 			AnimalBreeder.id("breeder_key"), DataComponentType.<Item>builder()
 					.persistent(BuiltInRegistries.ITEM.byNameCodec())

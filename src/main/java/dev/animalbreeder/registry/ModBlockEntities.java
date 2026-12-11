@@ -17,6 +17,6 @@ public final class ModBlockEntities {
 
 	public static void init() {
 		FEEDER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, AnimalBreeder.id("feeder"),
-				new BlockEntityType<>(FeederBlockEntity::new, Set.of(ModBlocks.BREEDER, ModBlocks.NURSERY)));
+				new BlockEntityType<>(FeederBlockEntity::new, Set.of(ModBlocks.BREEDER, ModBlocks.FILTERED_BREEDER, ModBlocks.NURSERY)));
 	}
 }

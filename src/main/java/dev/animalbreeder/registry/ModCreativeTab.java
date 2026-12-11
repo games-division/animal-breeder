@@ -4,7 +4,6 @@
 package dev.animalbreeder.registry;
 
 import dev.animalbreeder.AnimalBreeder;
-import dev.animalbreeder.AnimalKeys;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,10 +11,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** The "Animal Breeder" creative tab: Universal Breeder, a Breeder for each animal, the Nursery. */
+/** The "Animal Breeder" creative tab: Breeder, Filtered Breeder, Nursery. */
 public final class ModCreativeTab {
 	private ModCreativeTab() {}
 
@@ -27,11 +25,7 @@ public final class ModCreativeTab {
 				.icon(() -> new ItemStack(ModBlocks.BREEDER_ITEM))
 				.displayItems((params, output) -> {
 					output.accept(ModBlocks.BREEDER_ITEM);
-					for (Item key : AnimalKeys.KEYS.keySet()) {
-						ItemStack s = new ItemStack(ModBlocks.BREEDER_ITEM);
-						s.set(ModComponents.BREEDER_KEY, key);
-						output.accept(s);
-					}
+					output.accept(ModBlocks.FILTERED_BREEDER_ITEM);
 					output.accept(ModBlocks.NURSERY_ITEM);
 				})
 				.build());

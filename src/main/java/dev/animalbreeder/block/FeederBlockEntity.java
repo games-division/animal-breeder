@@ -49,8 +49,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>Breeder: adults ready to breed (not cooling down, not in love; tamed if vanilla needs it) go into love mode. Only
  * while there are fewer than 16 of that kind in the area, and only when at least two of a kind can pair up (an animal
- * already in love counts), so no food goes on an animal with nobody to breed with. A keyed Breeder feeds only its
- * animal.</li>
+ * already in love counts), so no food goes on an animal with nobody to breed with. A Filtered Breeder feeds only
+ * the animals its frame allows.</li>
  * <li>Nursery: babies eat and grow up faster (vanilla: each feeding takes 10% off the time left).</li>
  * </ul>
  */
@@ -62,7 +62,6 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	private static final int STEER_EVERY = 20;
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-	private Item key; // null: Universal Breeder
 	private int timer;
 	/** Nursery: when each baby last ate (game time), so it eats at most once every {@link #NURSERY_PACE} ticks. */
 	private final Map<java.util.UUID, Long> lastFed = new HashMap<>();
@@ -104,7 +103,6 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (nursery && lastFed.size() > 64) {
 			lastFed.values().removeIf(t -> level.getGameTime() - t > NURSERY_PACE); // forget babies long since fed
 		}
-		List<EntityType<?>> keyed = key == null ? null : AnimalKeys.animalsFor(key);
 
 		Map<EntityType<?>, Integer> count = new HashMap<>();
 		Map<EntityType<?>, Integer> pairable = new HashMap<>(); // ready to be fed + already in love
@@ -116,7 +114,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		}
 
 		for (Animal a : animals) {
-			if (keyed != null && !keyed.contains(a.getType())) {
+			if (!allows(a, partner)) {
 				continue;
 			}
 			if (nursery) {
@@ -247,30 +245,53 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		return new net.minecraft.world.SimpleMenuProvider((id, inv, player) -> ChestMenu.sixRows(id, inv, both), getDisplayName());
 	}
 
-	// ---- key, container, saving ----------------------------------------------------------------------------
+	// ---- filter (Filtered Breeder's frame), container, saving -----------------------------------------------
 
-	public Item key() {
-		return key;
+	private ItemStack filter = ItemStack.EMPTY;
+
+	/** The item in a Filtered Breeder's frame (empty: any animal). A copy. */
+	public ItemStack filter() {
+		return filter.copy();
 	}
 
-	@Override
-	protected void applyImplicitComponents(DataComponentGetter components) {
-		super.applyImplicitComponents(components);
-		key = components.get(ModComponents.BREEDER_KEY);
-	}
-
-	@Override
-	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-		super.collectImplicitComponents(builder);
-		if (key != null) {
-			builder.set(ModComponents.BREEDER_KEY, key);
+	public void setFilter(ItemStack stack) {
+		filter = stack.copyWithCount(stack.isEmpty() ? 0 : 1);
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 		}
 	}
 
+	/**
+	 * May this trough feed animal {@code a}? Breeder and Nursery: yes. Filtered Breeder: yes if no frame (of a pair)
+	 * holds an item; else if a frame holds that animal's key item, or an item that isn't a key and the animal breeds on.
+	 */
+	private boolean allows(Animal a, FeederBlockEntity partner) {
+		if (kind() != FeederBlock.Kind.FILTERED) {
+			return true;
+		}
+		boolean any = false;
+		for (FeederBlockEntity half : partner == null ? List.of(this) : List.of(this, partner)) {
+			ItemStack f = half.filter;
+			if (f.isEmpty()) {
+				continue;
+			}
+			any = true;
+			List<EntityType<?>> keyed = AnimalKeys.animalsFor(f);
+			if (keyed.isEmpty() ? breedsOn(a, f) : keyed.contains(a.getType())) {
+				return true;
+			}
+		}
+		return !any;
+	}
+
 	@Override
-	public void removeComponentsFromTag(ValueOutput out) {
-		super.removeComponentsFromTag(out);
-		out.discard("key");
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !filter.isEmpty()) {
+			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, filter);
+			filter = ItemStack.EMPTY;
+		}
 	}
 
 	@Override
@@ -279,7 +300,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!trySaveLootTable(out)) {
 			ContainerHelper.saveAllItems(out, items);
 		}
-		out.storeNullable("key", BuiltInRegistries.ITEM.byNameCodec(), key);
+		if (!filter.isEmpty()) {
+			out.store("filter", ItemStack.CODEC, filter);
+		}
 	}
 
 	@Override
@@ -289,7 +312,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!tryLoadLootTable(in)) {
 			ContainerHelper.loadAllItems(in, items);
 		}
-		key = in.read("key", BuiltInRegistries.ITEM.byNameCodec()).orElse(null);
+		filter = in.read("filter", ItemStack.CODEC)
+				.or(() -> in.read("filter_item", BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
+				.orElse(ItemStack.EMPTY);
 	}
 
 	@Override
@@ -309,12 +334,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 
 	@Override
 	protected Component getDefaultName() {
-		if (kind() == FeederBlock.Kind.NURSERY) {
-			return Component.translatable("block.animal_breeder.nursery");
-		}
-		List<EntityType<?>> animals = key == null ? List.of() : AnimalKeys.animalsFor(key);
-		return animals.isEmpty() ? Component.translatable("block.animal_breeder.breeder")
-				: Component.translatable("block.animal_breeder.breeder.for", animals.get(0).getDescription());
+		return getBlockState().getBlock().getName();
 	}
 
 	@Override
@@ -322,12 +342,12 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	/** Clients get only the key (for the animal sign), not the food. */
+	/** Clients get only the frame's item (to draw it), not the food. */
 	@Override
 	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
 		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-		if (key != null) {
-			tag.putString("key", BuiltInRegistries.ITEM.getKey(key).toString());
+		if (!filter.isEmpty()) {
+			tag.putString("filter_item", BuiltInRegistries.ITEM.getKey(filter.getItem()).toString());
 		}
 		return tag;
 	}

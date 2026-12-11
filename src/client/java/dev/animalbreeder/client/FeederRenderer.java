@@ -23,8 +23,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The animal sign on a keyed Breeder: its key item, flat on the outside of both long sides, so a Cow Breeder shows
- * wheat and a Sheep Breeder wool. The Universal Breeder and the Nursery have none.
+ * The item in a Filtered Breeder's frame, drawn flat in the frame on both long sides (the frame itself is in the block
+ * model). Other troughs have no frame, so nothing is drawn.
  */
 public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEntity, FeederRenderer.State> {
 	private final ItemModelResolver items;
@@ -48,10 +48,11 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 			ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
 		s.alongZ = be.getBlockState().getValue(FeederBlock.AXIS) == Direction.Axis.Z;
-		if (be.key() == null) {
+		ItemStack f = be.filter();
+		if (f.isEmpty()) {
 			s.item.clear();
 		} else {
-			items.updateForTopItem(s.item, new ItemStack(be.key()), ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong());
+			items.updateForTopItem(s.item, f, ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong());
 		}
 	}
 
@@ -69,8 +70,8 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 			if (side == 1) {
 				pose.rotateDegrees(Axis.YP, 180F);
 			}
-			// The south long side's outer face is 7/16 from the centre; sit just off it, halfway up the wall.
-			pose.translate(0.0F, 5.5F / 16F, 7F / 16F + 0.01F);
+			// The frame's back plate (on the south long side) faces out 7.5/16 from the centre, 2..8 px up.
+			pose.translate(0.0F, 5F / 16F, 7.5F / 16F + 0.005F);
 			pose.scale(0.3F, 0.3F, 0.3F);
 			s.item.submit(pose, collector, s.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 			pose.popPose();
