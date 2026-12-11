@@ -27,18 +27,18 @@ mod depends on the other. It should also work with Sorting Pipes (pipes refillin
 
 Built **first**, before XP Pipes, so it's ready to produce experience when XP Pipes is tested.
 
-- **Reservoir:** several normal item slots for food (not ghost slots). Filled by hand, hoppers or Sorting Pipes.
-- **Attracts eligible animals** within a set distance: they walk to it and eat one item (a new AI goal on animals, like
+- **Two blocks** (owner, 2026-12-12): the **Breeder** (adults ready to breed eat and go into love mode) and the
+  **Nursery** (babies eat and grow faster; vanilla: each feeding takes 10% off the time left). Both are feeders.
+- **Reservoir:** 27 normal item slots for food, like a barrel (owner: "the amount other 1 block storage items use").
+  Filled by hand, hoppers or Sorting Pipes.
+- **Attracts eligible animals within 8 blocks** (owner): they walk to it and eat one item (a new AI goal on animals, like
   vanilla's tempt goal but aimed at the block).
-- **Modes:** breed, grow, or both (owner: a toggle, or two separate craftable blocks; to decide).
-  - Breed: adults that are ready (not cooling down, not in love) eat and go into love mode.
-  - Grow: babies eat and grow faster (vanilla: each feeding takes 10% off the time left).
-- **Population cap**: the feeder stops breeding once there are N animals of that kind within its area, so it can't
+- **Population cap** (owner): feeding stops once there are **16 of that kind within the 8 block area**, so it can't
   flood the area and slow the server.
 
 ## 4. Age gate (owner, 2026-12-12)
 
-A gate that lets **only adults** or **only babies** past. With a grow feeder behind a babies-only gate, babies born in
+**Two separate gates** (owner, 2026-12-12): an **adult gate** lets only adults past, a **baby gate** only babies. With a grow feeder behind a babies-only gate, babies born in
 the breeding pen walk through to the nursery; an adults-only gate out of the nursery lets them leave once grown.
 
 - Idea: the block's collision depends on the entity trying to pass (Minecraft passes the entity to the collision check,
@@ -48,7 +48,6 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
 
 ## 5. Open questions
 
-- Recipe and look of the feeder.
-- Area size; how animals find it (a new AI goal, like vanilla's tempt goal).
+- Recipes and looks of the Breeder, Nursery and the two gates.
+- Whether players pass the gates (open like a fence gate?).
 - Which animals: all `Animal` subclasses with a breeding item, or a list.
-- Whether babies are fed too.
