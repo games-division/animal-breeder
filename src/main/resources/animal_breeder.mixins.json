@@ -3,6 +3,8 @@
   "package": "dev.animalbreeder.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "FollowParentGoalMixin",
+    "MobAccessor",
     "WalkNodeEvaluatorMixin"
   ],
   "injectors": {

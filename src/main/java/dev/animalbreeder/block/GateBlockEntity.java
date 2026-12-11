@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** A gate's frames (the gate itself keeps nothing else). */
+/** A gate half's frames; the LEFT half also opens and shuts the gate. */
 public class GateBlockEntity extends BlockEntity implements Frames.Holder {
 	private final Frames frames = new Frames();
 
@@ -41,6 +41,19 @@ public class GateBlockEntity extends BlockEntity implements Frames.Holder {
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 		}
+	}
+
+	private int timer;
+
+	/** LEFT half only: open the gate while an animal it lets through is near, shut it when none is. */
+	void serverTick(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
+		if (++timer % 5 != 0 || !(state.getBlock() instanceof GateBlock gate)) {
+			return;
+		}
+		net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(pos).minmax(new net.minecraft.world.phys.AABB(GateBlock.partnerPos(pos, state)))
+				.inflate(1.5, 0.5, 1.5);
+		boolean anyone = !level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, near, a -> a.isAlive() && gate.allows(level, pos, a)).isEmpty();
+		GateBlock.setOpen(level, pos, state, anyone);
 	}
 
 	@Override

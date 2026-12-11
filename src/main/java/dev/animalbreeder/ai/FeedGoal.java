@@ -1,0 +1,90 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.animalbreeder.ai;
+
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.pathfinder.Path;
+
+/**
+ * "Walk to the trough that wants me": added to goal-driven animals at the same priority as following someone holding
+ * food (3), so it beats following a parent (4) and wandering (5) but not panicking or breeding. A feeder sets the
+ * target ({@link #want}) about once a second while it would feed the animal; the target lapses if it stops.
+ * (Brain-driven animals, like goats, are steered by a walk target instead.)
+ */
+public final class FeedGoal extends Goal {
+	public static final int PRIORITY = 3;
+
+	private record Want(BlockPos pos, long until) {}
+
+	private static final Map<Animal, Want> WANTS = new WeakHashMap<>();
+
+	/** A feeder at {@code pos} wants this animal for the next {@code ticks} ticks. */
+	public static void want(Animal a, BlockPos pos, int ticks) {
+		WANTS.put(a, new Want(pos.immutable(), a.level().getGameTime() + ticks));
+	}
+
+	/** Is a feeder calling this animal right now? */
+	public static boolean isWanted(Animal a) {
+		Want w = WANTS.get(a);
+		return w != null && a.level().getGameTime() <= w.until;
+	}
+
+	private final Animal animal;
+	private BlockPos target;
+	private int repath;
+
+	public FeedGoal(Animal animal) {
+		this.animal = animal;
+		setFlags(EnumSet.of(Flag.MOVE));
+	}
+
+	private BlockPos wanted() {
+		Want w = WANTS.get(animal);
+		if (w == null || animal.level().getGameTime() > w.until) {
+			return null;
+		}
+		return w.pos.distSqr(animal.blockPosition()) > 2 ? w.pos : null; // close enough: the feeder does the rest
+	}
+
+	@Override
+	public boolean canUse() {
+		target = wanted();
+		return target != null;
+	}
+
+	@Override
+	public boolean canContinueToUse() {
+		BlockPos w = wanted();
+		if (w != null) {
+			target = w;
+		}
+		return w != null;
+	}
+
+	@Override
+	public void start() {
+		repath = 0;
+	}
+
+	@Override
+	public void stop() {
+		animal.getNavigation().stop();
+	}
+
+	@Override
+	public void tick() {
+		if (--repath <= 0) {
+			repath = 10;
+			Path path = animal.getNavigation().createPath(target, 1);
+			if (path != null) {
+				animal.getNavigation().moveTo(path, 1.0);
+			}
+		}
+	}
+}

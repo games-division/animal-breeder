@@ -38,7 +38,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -119,12 +118,15 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 			if (!allows(a, partner)) {
 				continue;
 			}
+			boolean hungry = true;
 			if (nursery) {
-				// Only to about half grown (owner, 2026-12-12); the rest of the growing is natural. One feed per baby every 5 s.
-				if (!a.isBaby() || a.getAge() > NURSERY_STOP_AGE
-						|| level.getGameTime() - lastFed.getOrDefault(a.getUUID(), Long.MIN_VALUE / 2) < NURSERY_PACE) {
+				if (!a.isBaby()) {
 					continue;
 				}
+				// Feed only to about half grown (owner, 2026-12-12), one feed per baby every 5 s; but keep calling every
+				// baby until it's grown, so it stays by the nursery instead of following its mother back out.
+				hungry = a.getAge() <= NURSERY_STOP_AGE
+						&& level.getGameTime() - lastFed.getOrDefault(a.getUUID(), Long.MIN_VALUE / 2) >= NURSERY_PACE;
 			} else if (!readyToBreed(a) || count.get(a.getType()) >= CAP || pairable.getOrDefault(a.getType(), 0) < 2) {
 				continue;
 			}
@@ -140,7 +142,10 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 			}
 			Vec3 centre = Vec3.atBottomCenterOf(nearest);
 			double dx = a.getX() - centre.x, dz = a.getZ() - centre.z;
-			if (dx * dx + dz * dz <= REACH * REACH && Math.abs(a.getY() - centre.y) <= 1.5) {
+			boolean close = dx * dx + dz * dz <= REACH * REACH && Math.abs(a.getY() - centre.y) <= 1.5;
+			if (close && !hungry) {
+				dev.animalbreeder.ai.FeedGoal.want(a, nearest, 50); // waiting by the trough
+			} else if (close) {
 				eat(level, a, food, slot, nursery);
 				if (nursery) {
 					lastFed.put(a.getUUID(), level.getGameTime());
@@ -207,14 +212,14 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 		food.setChanged();
 	}
 
-	/** Walk the animal to the trough: navigation for goal-driven animals, a walk target for brain-driven ones. */
+	/**
+	 * Walk the animal to the trough: goal-driven animals through {@link dev.animalbreeder.ai.FeedGoal} (so following a
+	 * parent or wandering can't pull them away), brain-driven ones (goats...) through a walk target.
+	 */
 	private static void steer(Animal a, BlockPos pos) {
+		dev.animalbreeder.ai.FeedGoal.want(a, pos, 50);
 		if (a.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
 			a.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 1.0f, 1));
-		}
-		Path path = a.getNavigation().createPath(pos, 1);
-		if (path != null) {
-			a.getNavigation().moveTo(path, 1.0);
 		}
 	}
 

@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** A gate's frames: on its two faces, centred on the gate, standing off its middle rails. */
+/** A gate half's frames: on its two faces, on the leaf (hidden while the gate is open). */
 public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, GateRenderer.State> {
 	private final ItemModelResolver items;
 
@@ -31,7 +31,8 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, 
 	public static final class State extends BlockEntityRenderState {
 		final ItemStackRenderState[] items = {new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState()};
 		final boolean[] framed = new boolean[4];
-		boolean inWall;
+		boolean open;
+		boolean left;
 	}
 
 	@Override
@@ -42,7 +43,8 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, 
 	@Override
 	public void extractRenderState(GateBlockEntity be, State s, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
-		s.inWall = be.getBlockState().getValue(FenceGateBlock.IN_WALL);
+		s.open = be.getBlockState().getValue(FenceGateBlock.OPEN);
+		s.left = be.getBlockState().getValue(dev.animalbreeder.block.GateBlock.HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT;
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			int i = d.get2DDataValue();
 			s.framed[i] = be.frames().has(d);
@@ -57,11 +59,14 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, 
 
 	@Override
 	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (s.open) {
+			return; // the frames swing away with the leaves: hidden while the gate is open
+		}
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			int i = d.get2DDataValue();
 			if (s.framed[i]) {
-				// The gate's rails are 1 px either side of its centre line; a gate in a wall sits 3 px lower.
-				FrameRender.submit(pose, collector, s.lightCoords, d, 1F / 16F, s.inWall ? 4F : 7F, s.items[i]);
+				// On the leaf, between its middle stile and the post, standing off the 1 px-from-centre leaf face.
+				FrameRender.submit(pose, collector, s.lightCoords, d, 1F / 16F, 5F, s.items[i]);
 			}
 		}
 	}

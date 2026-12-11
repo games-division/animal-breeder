@@ -8,6 +8,13 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "animal_breeder:adult_gate",
+            "state": {
+              "hinge": "left"
+            }
+          },
           "name": "animal_breeder:adult_gate"
         }
       ],

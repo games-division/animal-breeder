@@ -2,6 +2,11 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.3.0 (2026-12-12)
+- **Adult Gate and Baby Gate**: double farm gates, two blocks wide, each half hung on its own post. A gate swings open only for the animals it lets through (grown ones, or young ones) and shuts behind them; players and every other animal are blocked even while it's open. Fences join its posts. Frames fit on its faces (sneak + right-click with an item frame) to let only certain animals through, as on troughs. Recipes: two fence gates and an iron ingot (Adult Gate); the same plus a milk bucket (Baby Gate).
+- **Animals walk to troughs reliably**: a trough now gives the animals it wants a proper "go to the trough" behaviour, stronger than wandering or following a parent, so they take routes through gates and aren't pulled away. Young animals a Nursery is calling no longer follow their mother back out.
+- **The Nursery keeps young animals by it until they're grown** (it still feeds them only to about half grown), so a Nursery behind a Baby Gate holds them until an Adult Gate lets them out.
+
 ## 0.2.4 (2026-12-12)
 - **Room for end frames**: a trough's closed ends now stop 1 pixel short of the block edge, so a frame on an end stands off the end wall like the side frames instead of cutting into the sides. Joined ends still run to the edge, so a pair meets with no gap.
 

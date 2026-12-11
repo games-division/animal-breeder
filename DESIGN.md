@@ -36,6 +36,18 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 - **Population cap** (owner): feeding stops once there are **16 of that kind within the 8 block area**, so it can't
   flood the area and slow the server.
 
+## 4a. Double farm gates (owner, 2026-12-12; built in 0.3.0)
+
+- **Two blocks wide**, one item; each half hung on its own outer post, "French door style".
+- **Opens only for allowed animals** (its age, and its frames' animals if any hold an item): swings open when one is
+  near, shuts behind it. Players and other animals are always blocked (collision is per entity).
+- Frames on its faces filter, as on troughs. Fences connect (it's built on the fence gate).
+- Recipes: 2 fence gates + iron ingot (Adult), + milk bucket (Baby).
+- Making it work: a per-mob path rating (mixin) so only allowed animals route through; an open gate has no
+  context-free collision (vanilla's move control asks that to decide on jumping); troughs give animals a
+  "go to the trough" goal at priority 3 (vanilla's follow-parent goal holds no movement flag, so it's also paused for
+  a young animal a trough is calling); the Nursery keeps calling young animals until they're grown.
+
 ## 4. Age gate (owner, 2026-12-12)
 
 **Two separate gates** (owner, 2026-12-12): an **adult gate** lets only adults past, a **baby gate** only babies. With a grow feeder behind a babies-only gate, babies born in
