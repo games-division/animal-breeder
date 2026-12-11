@@ -90,7 +90,51 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
 Overlaps: wheat (cow, mooshroom, sheep, goat), carrot (pig, rabbit), raw fish (cat, ocelot). Not breedable: mule,
 parrot, polar bear, skeleton / zombie horse, camel husk, happy ghast, villagers (they breed their own way).
 
-## 7. Open questions
+## 7. Breeder kinds and animal keys (owner, 2026-12-12)
+
+- **Universal Breeder:** golden apple in the recipe's centre; breeds any animal (with that animal's own food in the
+  reservoir).
+- **Animal Breeder:** the animal's **key item** in the centre; breeds only that animal. The same key goes in a gate's
+  slot to let only that animal through. Each animal gets a **unique** key: its own breeding food where one is unique to
+  it, otherwise something that fits the animal (owner: "wool for a sheep").
+- **Nursery:** milk bucket in the centre (the bucket comes back, as with a cake).
+- **Gates:** each has a slot; an empty slot means age only (adult gate / baby gate), a key item means that animal only.
+- **Tamed rule:** animals that must be tamed to breed in vanilla (horse, donkey, llama, wolf, cat, nautilus) must be
+  tamed for the Breeder too.
+
+Proposed keys (to confirm):
+
+| Animal | Key | Why |
+|---|---|---|
+| Cow | wheat | its food |
+| Mooshroom | red mushroom | the mushrooms on its back |
+| Sheep | wool (any colour) | owner's idea |
+| Goat | goat horn | dropped by goats |
+| Pig | potato | food only pigs eat |
+| Rabbit | dandelion | its food (bees have their own key) |
+| Chicken | wheat seeds | its food |
+| Horse | golden carrot | its food |
+| Donkey | chest | donkeys carry chests |
+| Llama | hay bale | its food |
+| Wolf | bone | used to tame wolves |
+| Cat | cod | its food |
+| Ocelot | salmon | its food |
+| Camel | cactus | its food |
+| Sniffer | torchflower seeds | its food |
+| Turtle | seagrass | its food |
+| Frog | slime ball | its food |
+| Axolotl | bucket of tropical fish | its food |
+| Bee | honeycomb | made by bees |
+| Fox | sweet berries | its food |
+| Panda | bamboo | its food |
+| Strider | warped fungus | its food |
+| Hoglin | crimson fungus | its food |
+| Armadillo | spider eye | its food |
+| Nautilus | nautilus shell | (tamed; eats fish) |
+
+Sulfur cube (26.3): a cube mob, not an `Animal`, that breeds on slime balls; to look at later.
+
+## 8. Open questions
 
 - Recipes and looks of the Breeder, Nursery and the two gates.
 - Whether players pass the gates (open like a fence gate?).
