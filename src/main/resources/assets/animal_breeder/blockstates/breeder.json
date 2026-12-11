@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "animal_breeder:block/breeder"
+    },
+    "axis=z": {
+      "model": "animal_breeder:block/breeder",
+      "y": 90
+    }
+  }
+}

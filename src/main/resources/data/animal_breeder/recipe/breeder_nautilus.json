@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "animal_breeder:breeder",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs",
+    "F": "minecraft:nautilus_shell"
+  },
+  "pattern": [
+    "P P",
+    "PFP",
+    "SSS"
+  ],
+  "result": {
+    "id": "animal_breeder:breeder",
+    "count": 1,
+    "components": {
+      "animal_breeder:breeder_key": "minecraft:nautilus_shell"
+    }
+  }
+}

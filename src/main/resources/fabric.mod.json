@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "animal_breeder",
+  "version": "${version}",
+  "name": "Animal Breeder",
+  "description": "Feeder troughs that breed animals and raise their young, and gates that sort animals by age and kind.",
+  "authors": [
+    "The Farm"
+  ],
+  "license": "MPL-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.animalbreeder.AnimalBreeder"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

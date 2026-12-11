@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "animal_breeder:nursery",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs",
+    "F": "minecraft:milk_bucket"
+  },
+  "pattern": [
+    "P P",
+    "PFP",
+    "SSS"
+  ],
+  "result": {
+    "id": "animal_breeder:nursery",
+    "count": 1
+  }
+}

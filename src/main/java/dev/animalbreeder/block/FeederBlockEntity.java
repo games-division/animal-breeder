@@ -1,0 +1,269 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.animalbreeder.block;
+
+import dev.animalbreeder.AnimalKeys;
+import dev.animalbreeder.registry.ModBlockEntities;
+import dev.animalbreeder.registry.ModComponents;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Breeder's and Nursery's food store (27 slots, like a barrel) and feeding. Once a second it looks for animals
+ * within 8 blocks that it can feed, walks them to the trough and feeds them one item:
+ * <ul>
+ * <li>Breeder: adults ready to breed (not cooling down, not in love; tamed if vanilla needs it) go into love mode. Only
+ * while there are fewer than 16 of that kind in the area, and only when at least two of a kind can pair up (an animal
+ * already in love counts), so no food goes on an animal with nobody to breed with. A keyed Breeder feeds only its
+ * animal.</li>
+ * <li>Nursery: babies eat and grow up faster (vanilla: each feeding takes 10% off the time left).</li>
+ * </ul>
+ */
+public class FeederBlockEntity extends RandomizableContainerBlockEntity {
+	public static final int SIZE = 27;
+	public static final int RANGE = 8;
+	public static final int CAP = 16;
+	private static final double REACH = 2.0; // horizontal distance from the trough's centre at which an animal can eat
+	private static final int STEER_EVERY = 20;
+
+	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+	private Item key; // null: Universal Breeder
+	private int timer;
+
+	public FeederBlockEntity(BlockPos pos, BlockState state) {
+		super(ModBlockEntities.FEEDER, pos, state);
+	}
+
+	public FeederBlock.Kind kind() {
+		return getBlockState().getBlock() instanceof FeederBlock fb ? fb.kind() : FeederBlock.Kind.BREEDER;
+	}
+
+	// ---- feeding --------------------------------------------------------------------------------------------
+
+	public static void serverTick(Level level, BlockPos pos, BlockState state, FeederBlockEntity be) {
+		if (++be.timer % 10 != 0 || !(level instanceof ServerLevel sl)) {
+			return; // twice a second: close animals eat, far ones are steered every second
+		}
+		be.feed(sl, pos, be.timer % STEER_EVERY == 0);
+	}
+
+	private void feed(ServerLevel level, BlockPos pos, boolean steer) {
+		if (isEmpty()) {
+			return;
+		}
+		Vec3 centre = Vec3.atBottomCenterOf(pos);
+		AABB area = new AABB(pos).inflate(RANGE, 4, RANGE);
+		List<Animal> animals = level.getEntitiesOfClass(Animal.class, area, Animal::isAlive);
+		boolean nursery = kind() == FeederBlock.Kind.NURSERY;
+		List<EntityType<?>> keyed = key == null ? null : AnimalKeys.animalsFor(key);
+
+		Map<EntityType<?>, Integer> count = new HashMap<>();
+		Map<EntityType<?>, Integer> pairable = new HashMap<>(); // ready to be fed + already in love
+		for (Animal a : animals) {
+			count.merge(a.getType(), 1, Integer::sum);
+			if (!nursery && (a.isInLove() || (readyToBreed(a) && foodSlot(a) >= 0))) {
+				pairable.merge(a.getType(), 1, Integer::sum);
+			}
+		}
+
+		for (Animal a : animals) {
+			if (keyed != null && !keyed.contains(a.getType())) {
+				continue;
+			}
+			if (nursery) {
+				if (!a.isBaby()) {
+					continue;
+				}
+			} else if (!readyToBreed(a) || count.get(a.getType()) >= CAP || pairable.getOrDefault(a.getType(), 0) < 2) {
+				continue;
+			}
+			int slot = foodSlot(a);
+			if (slot < 0) {
+				continue;
+			}
+			double dx = a.getX() - centre.x, dz = a.getZ() - centre.z;
+			if (dx * dx + dz * dz <= REACH * REACH && Math.abs(a.getY() - centre.y) <= 1.5) {
+				eat(level, a, slot, nursery);
+			} else if (steer) {
+				steer(a, pos);
+			}
+		}
+	}
+
+	/** Adult, not cooling down, not in love, and tamed if vanilla breeding needs it. */
+	private static boolean readyToBreed(Animal a) {
+		if (a.isBaby() || a.getAge() != 0 || !a.canFallInLove()) {
+			return false;
+		}
+		if (a instanceof TamableAnimal t && !t.isTame()) {
+			return false;
+		}
+		return !(a instanceof AbstractHorse h) || h.getType() == EntityTypes.CAMEL || h.isTamed();
+	}
+
+	/** The first slot holding food this animal breeds on (Breeder) or eats (Nursery), or -1. */
+	private int foodSlot(Animal a) {
+		for (int i = 0; i < SIZE; i++) {
+			ItemStack s = items.get(i);
+			if (!s.isEmpty() && breedsOn(a, s)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** Horses and donkeys breed on golden food, llamas on hay bales; the rest on their vanilla food. */
+	private static boolean breedsOn(Animal a, ItemStack s) {
+		EntityType<?> t = a.getType();
+		if (t == EntityTypes.LLAMA || t == EntityTypes.TRADER_LLAMA) {
+			return s.is(Items.HAY_BLOCK);
+		}
+		if (a instanceof AbstractHorse && t != EntityTypes.CAMEL) {
+			return s.is(Items.GOLDEN_CARROT) || s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE);
+		}
+		return a.isFood(s);
+	}
+
+	private void eat(ServerLevel level, Animal a, int slot, boolean nursery) {
+		ItemStack s = items.get(slot);
+		boolean bucket = s.is(Items.TROPICAL_FISH_BUCKET); // axolotl food: the bucket comes back with water
+		s.shrink(1);
+		if (bucket) {
+			if (s.isEmpty()) {
+				items.set(slot, new ItemStack(Items.WATER_BUCKET));
+			} else {
+				net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
+						new ItemStack(Items.WATER_BUCKET));
+			}
+		}
+		if (nursery) {
+			a.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-a.getAge()), true);
+		} else {
+			a.setInLove(null);
+		}
+		a.getNavigation().stop();
+		level.playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.5f, 1.0f);
+		setChanged();
+	}
+
+	/** Walk the animal to the trough: navigation for goal-driven animals, a walk target for brain-driven ones. */
+	private static void steer(Animal a, BlockPos pos) {
+		if (a.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+			a.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 1.0f, 1));
+		}
+		Path path = a.getNavigation().createPath(pos, 1);
+		if (path != null) {
+			a.getNavigation().moveTo(path, 1.0);
+		}
+	}
+
+	// ---- key, container, saving ----------------------------------------------------------------------------
+
+	public Item key() {
+		return key;
+	}
+
+	@Override
+	protected void applyImplicitComponents(DataComponentGetter components) {
+		super.applyImplicitComponents(components);
+		key = components.get(ModComponents.BREEDER_KEY);
+	}
+
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+		super.collectImplicitComponents(builder);
+		if (key != null) {
+			builder.set(ModComponents.BREEDER_KEY, key);
+		}
+	}
+
+	@Override
+	public void removeComponentsFromTag(ValueOutput out) {
+		super.removeComponentsFromTag(out);
+		out.discard("key");
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput out) {
+		super.saveAdditional(out);
+		if (!trySaveLootTable(out)) {
+			ContainerHelper.saveAllItems(out, items);
+		}
+		out.storeNullable("key", BuiltInRegistries.ITEM.byNameCodec(), key);
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput in) {
+		super.loadAdditional(in);
+		items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+		if (!tryLoadLootTable(in)) {
+			ContainerHelper.loadAllItems(in, items);
+		}
+		key = in.read("key", BuiltInRegistries.ITEM.byNameCodec()).orElse(null);
+	}
+
+	@Override
+	public int getContainerSize() {
+		return SIZE;
+	}
+
+	@Override
+	protected NonNullList<ItemStack> getItems() {
+		return items;
+	}
+
+	@Override
+	protected void setItems(NonNullList<ItemStack> list) {
+		items = list;
+	}
+
+	@Override
+	protected Component getDefaultName() {
+		if (kind() == FeederBlock.Kind.NURSERY) {
+			return Component.translatable("block.animal_breeder.nursery");
+		}
+		List<EntityType<?>> animals = key == null ? List.of() : AnimalKeys.animalsFor(key);
+		return animals.isEmpty() ? Component.translatable("block.animal_breeder.breeder")
+				: Component.translatable("block.animal_breeder.breeder.for", animals.get(0).getDescription());
+	}
+
+	@Override
+	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+		return ChestMenu.threeRows(id, inventory, this);
+	}
+}
