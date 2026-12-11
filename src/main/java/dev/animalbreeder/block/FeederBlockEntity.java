@@ -277,6 +277,21 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	@Override
+	public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+		return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	/** Clients get only the key (for the animal sign), not the food. */
+	@Override
+	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+		if (key != null) {
+			tag.putString("key", BuiltInRegistries.ITEM.getKey(key).toString());
+		}
+		return tag;
+	}
+
+	@Override
 	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
 		return ChestMenu.threeRows(id, inventory, this);
 	}

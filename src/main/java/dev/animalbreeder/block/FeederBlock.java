@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -36,22 +37,28 @@ public class FeederBlock extends BaseEntityBlock {
 	public enum Kind { BREEDER, NURSERY }
 
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+	/** Joined to the trough on its negative end (west / north) or positive end (east / south): that end wall is gone. */
+	public static final BooleanProperty NEG = BooleanProperty.create("neg");
+	public static final BooleanProperty POS = BooleanProperty.create("pos");
 
-	private static final VoxelShape SHAPE_X = Shapes.or(
-			Block.box(0, 0, 1, 16, 2, 15), // floor
-			Block.box(0, 2, 1, 16, 9, 3), Block.box(0, 2, 13, 16, 9, 15), // long sides
-			Block.box(0, 2, 3, 2, 9, 13), Block.box(14, 2, 3, 16, 9, 13)); // ends
-	private static final VoxelShape SHAPE_Z = Shapes.or(
-			Block.box(1, 0, 0, 15, 2, 16),
-			Block.box(1, 2, 0, 3, 9, 16), Block.box(13, 2, 0, 15, 9, 16),
-			Block.box(3, 2, 0, 13, 9, 2), Block.box(3, 2, 14, 13, 9, 16));
+	private static final VoxelShape BODY_X = Shapes.or(Block.box(0, 0, 1, 16, 2, 15), // floor
+			Block.box(0, 2, 1, 16, 9, 3), Block.box(0, 2, 13, 16, 9, 15)); // long sides
+	private static final VoxelShape NEG_X = Block.box(0, 2, 3, 2, 9, 13);
+	private static final VoxelShape POS_X = Block.box(14, 2, 3, 16, 9, 13);
+	private static final VoxelShape BODY_Z = Shapes.or(Block.box(1, 0, 0, 15, 2, 16),
+			Block.box(1, 2, 0, 3, 9, 16), Block.box(13, 2, 0, 15, 9, 16));
+	private static final VoxelShape NEG_Z = Block.box(3, 2, 0, 13, 9, 2);
+	private static final VoxelShape POS_Z = Block.box(3, 2, 14, 13, 9, 16);
+	/** Fence height, so animals can't climb onto the trough and out of a pen (owner, 2026-12-12). */
+	private static final VoxelShape COLLISION_X = Block.box(0, 0, 1, 16, 24, 15);
+	private static final VoxelShape COLLISION_Z = Block.box(1, 0, 0, 15, 24, 16);
 
 	private final Kind kind;
 
 	public FeederBlock(Properties props, Kind kind) {
 		super(props);
 		this.kind = kind;
-		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X));
+		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false));
 	}
 
 	public Kind kind() {
@@ -60,12 +67,49 @@ public class FeederBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(AXIS);
+		builder.add(AXIS, NEG, POS);
+	}
+
+	/**
+	 * Lengthwise along the player's facing; placed against the end of a trough of the same kind, it continues that
+	 * trough (like a second chest). Joins with same-kind troughs on its axis at either end.
+	 */
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		Direction.Axis axis = ctx.getHorizontalDirection().getAxis();
+		Direction face = ctx.getClickedFace();
+		if (face.getAxis().isHorizontal()) {
+			BlockState against = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(face.getOpposite()));
+			if (against.is(this) && against.getValue(AXIS) == face.getAxis()) {
+				axis = face.getAxis();
+			}
+		}
+		return joined(defaultBlockState().setValue(AXIS, axis), ctx.getLevel(), ctx.getClickedPos());
+	}
+
+	private BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
+		Direction.Axis axis = state.getValue(AXIS);
+		Direction neg = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE);
+		return state.setValue(NEG, joins(state, level.getBlockState(pos.relative(neg))))
+				.setValue(POS, joins(state, level.getBlockState(pos.relative(neg.getOpposite()))));
+	}
+
+	private boolean joins(BlockState state, BlockState other) {
+		return other.is(this) && other.getValue(AXIS) == state.getValue(AXIS);
 	}
 
 	@Override
-	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		return defaultBlockState().setValue(AXIS, ctx.getHorizontalDirection().getAxis());
+	protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
+			BlockPos pos, Direction dir, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+		return dir.getAxis() == state.getValue(AXIS) ? joined(state, level, pos) : state;
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (!level.isClientSide()) {
+			level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS); // the key (animal sign) to clients
+		}
 	}
 
 	@Override
@@ -73,12 +117,25 @@ public class FeederBlock extends BaseEntityBlock {
 		return switch (rotation) {
 			case CLOCKWISE_90, COUNTERCLOCKWISE_90 -> state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
 			default -> state;
-		};
+		}; // joins are re-worked out by updateShape
 	}
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		return state.getValue(AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+		boolean x = state.getValue(AXIS) == Direction.Axis.X;
+		VoxelShape shape = x ? BODY_X : BODY_Z;
+		if (!state.getValue(NEG)) {
+			shape = Shapes.or(shape, x ? NEG_X : NEG_Z);
+		}
+		if (!state.getValue(POS)) {
+			shape = Shapes.or(shape, x ? POS_X : POS_Z);
+		}
+		return shape;
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		return state.getValue(AXIS) == Direction.Axis.X ? COLLISION_X : COLLISION_Z;
 	}
 
 	@Override

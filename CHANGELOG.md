@@ -2,6 +2,11 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.1.2 (2026-12-12)
+- **Troughs join**: troughs of the same kind placed end to end join into one longer trough (the end walls between them go). Placing one against the end of another continues it in the same direction, like a second chest. Breeders and Nurseries don't join each other. Each piece keeps its own 27 slots.
+- **Animals can't climb over a trough**: it blocks like a fence (1.5 blocks high), so it can sit in a fence line without animals escaping over it.
+- **Animal sign**: a Breeder made for one animal shows its key item on both long sides (wheat on a Cow Breeder, wool on a Sheep Breeder). The Universal Breeder has none.
+
 ## 0.1.1 (2026-12-12)
 - **Nursery slowed down**: each baby eats at most once every 5 seconds, and only until it's about half grown; it grows the rest of the way on its own. A calf now eats about 7 items instead of about 25.
 

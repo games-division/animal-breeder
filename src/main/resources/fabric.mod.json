@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "dev.animalbreeder.AnimalBreeder"
+    ],
+    "client": [
+      "dev.animalbreeder.client.AnimalBreederClient"
     ]
   },
   "depends": {

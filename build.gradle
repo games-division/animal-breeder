@@ -7,9 +7,12 @@ base {
 }
 
 loom {
+	splitEnvironmentSourceSets()
+
 	mods {
 		"animal_breeder" {
 			sourceSet sourceSets.main
+			sourceSet sourceSets.client
 		}
 	}
 }
