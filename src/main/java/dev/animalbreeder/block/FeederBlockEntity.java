@@ -64,6 +64,12 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 	private Item key; // null: Universal Breeder
 	private int timer;
+	/** Nursery: when each baby last ate (game time), so it eats at most once every {@link #NURSERY_PACE} ticks. */
+	private final Map<java.util.UUID, Long> lastFed = new HashMap<>();
+	/** Nursery: ticks between feeds for one baby. */
+	public static final int NURSERY_PACE = 100;
+	/** Nursery: feed only while a baby has more than half its growing left (vanilla babies start at -24000). */
+	public static final int NURSERY_STOP_AGE = -12000;
 
 	public FeederBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.FEEDER, pos, state);
@@ -90,6 +96,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		AABB area = new AABB(pos).inflate(RANGE, 4, RANGE);
 		List<Animal> animals = level.getEntitiesOfClass(Animal.class, area, Animal::isAlive);
 		boolean nursery = kind() == FeederBlock.Kind.NURSERY;
+		if (nursery && lastFed.size() > 64) {
+			lastFed.values().removeIf(t -> level.getGameTime() - t > NURSERY_PACE); // forget babies long since fed
+		}
 		List<EntityType<?>> keyed = key == null ? null : AnimalKeys.animalsFor(key);
 
 		Map<EntityType<?>, Integer> count = new HashMap<>();
@@ -106,7 +115,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 				continue;
 			}
 			if (nursery) {
-				if (!a.isBaby()) {
+				// Only to about half grown (owner, 2026-12-12); the rest of the growing is natural. One feed per baby every 5 s.
+				if (!a.isBaby() || a.getAge() > NURSERY_STOP_AGE
+						|| level.getGameTime() - lastFed.getOrDefault(a.getUUID(), Long.MIN_VALUE / 2) < NURSERY_PACE) {
 					continue;
 				}
 			} else if (!readyToBreed(a) || count.get(a.getType()) >= CAP || pairable.getOrDefault(a.getType(), 0) < 2) {
@@ -119,6 +130,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 			double dx = a.getX() - centre.x, dz = a.getZ() - centre.z;
 			if (dx * dx + dz * dz <= REACH * REACH && Math.abs(a.getY() - centre.y) <= 1.5) {
 				eat(level, a, slot, nursery);
+				if (nursery) {
+					lastFed.put(a.getUUID(), level.getGameTime());
+				}
 			} else if (steer) {
 				steer(a, pos);
 			}
