@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -84,6 +85,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (++be.timer % 10 != 0 || !(level instanceof ServerLevel sl)) {
 			return; // twice a second: close animals eat, far ones are steered every second
 		}
+		be.dropFramesOnJoinedEnds(sl);
 		be.feed(sl, pos, be.timer % STEER_EVERY == 0);
 	}
 
@@ -326,38 +328,91 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		return new net.minecraft.world.SimpleMenuProvider((id, inv, player) -> ChestMenu.sixRows(id, inv, both), getDisplayName());
 	}
 
-	// ---- filter (Filtered Breeder's frame), container, saving -----------------------------------------------
+	// ---- frames (each a filter), container, saving --------------------------------------------------------
 
-	private ItemStack filter = ItemStack.EMPTY;
+	/** Frames fitted to the trough's faces, by {@link Direction#get2DDataValue()} (owner, 2026-12-12: one per face). */
+	private final boolean[] framed = new boolean[4];
+	private final ItemStack[] frameItems = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
 
-	/** The item in a Filtered Breeder's frame (empty: any animal). A copy. */
-	public ItemStack filter() {
-		return filter.copy();
+	/** Can a frame go on this face: a long side, or an end that isn't joined to another trough? */
+	public static boolean canFrame(BlockState state, Direction face) {
+		if (!face.getAxis().isHorizontal()) {
+			return false;
+		}
+		if (face.getAxis() != state.getValue(FeederBlock.AXIS)) {
+			return true;
+		}
+		return !state.getValue(face.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? FeederBlock.NEG : FeederBlock.POS);
 	}
 
-	public void setFilter(ItemStack stack) {
-		filter = stack.copyWithCount(stack.isEmpty() ? 0 : 1);
+	public boolean hasFrame(Direction face) {
+		return face.getAxis().isHorizontal() && framed[face.get2DDataValue()];
+	}
+
+	/** The item in the frame on this face (empty if none). A copy. */
+	public ItemStack frameItem(Direction face) {
+		return hasFrame(face) ? frameItems[face.get2DDataValue()].copy() : ItemStack.EMPTY;
+	}
+
+	public void setFrame(Direction face, boolean on) {
+		int i = face.get2DDataValue();
+		framed[i] = on;
+		if (!on) {
+			frameItems[i] = ItemStack.EMPTY;
+		}
+		framesChanged();
+	}
+
+	public void setFrameItem(Direction face, ItemStack stack) {
+		frameItems[face.get2DDataValue()] = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+		framesChanged();
+	}
+
+	private void framesChanged() {
 		setChanged();
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 		}
 	}
 
+	/** An end that has been joined loses its frame (and item): drop them. */
+	private void dropFramesOnJoinedEnds(ServerLevel level) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (hasFrame(d) && !canFrame(getBlockState(), d)) {
+				dropFrame(level, worldPosition, d);
+				framed[d.get2DDataValue()] = false;
+				framesChanged();
+			}
+		}
+	}
+
+	private void dropFrame(Level level, BlockPos pos, Direction d) {
+		int i = d.get2DDataValue();
+		net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.ITEM_FRAME));
+		if (!frameItems[i].isEmpty()) {
+			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, frameItems[i]);
+			frameItems[i] = ItemStack.EMPTY;
+		}
+	}
+
 	/**
-	 * May this trough feed animal {@code a}? Yes unless a frame (on either half of a pair) holds an item; then only if
-	 * one holds that animal's key item, or an item that isn't a key and the animal eats.
+	 * May this trough feed animal {@code a}? Each frame is its own filter (owner, 2026-12-12): with no item in any frame
+	 * (of either half of a pair), any animal; otherwise an animal one of them allows (its key item, or an item that
+	 * isn't a key and the animal eats).
 	 */
 	private boolean allows(Animal a, FeederBlockEntity partner) {
 		boolean any = false;
 		for (FeederBlockEntity half : partner == null ? List.of(this) : List.of(this, partner)) {
-			ItemStack f = half.filter;
-			if (f.isEmpty()) {
-				continue;
-			}
-			any = true;
-			List<EntityType<?>> keyed = AnimalKeys.animalsFor(f);
-			if (keyed.isEmpty() ? breedsOn(a, f) : keyed.contains(a.getType())) {
-				return true;
+			for (int i = 0; i < 4; i++) {
+				ItemStack f = half.framed[i] ? half.frameItems[i] : ItemStack.EMPTY;
+				if (f.isEmpty()) {
+					continue;
+				}
+				any = true;
+				List<EntityType<?>> keyed = AnimalKeys.animalsFor(f);
+				if (keyed.isEmpty() ? breedsOn(a, f) : keyed.contains(a.getType())) {
+					return true;
+				}
 			}
 		}
 		return !any;
@@ -366,12 +421,12 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
-		if (level != null && state.hasProperty(FeederBlock.FRAMED) && state.getValue(FeederBlock.FRAMED)) {
-			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.ITEM_FRAME));
-		}
-		if (level != null && !filter.isEmpty()) {
-			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, filter);
-			filter = ItemStack.EMPTY;
+		if (level != null) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				if (hasFrame(d)) {
+					dropFrame(level, pos, d);
+				}
+			}
 		}
 	}
 
@@ -381,9 +436,16 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!trySaveLootTable(out)) {
 			ContainerHelper.saveAllItems(out, items);
 		}
-		if (!filter.isEmpty()) {
-			out.store("filter", ItemStack.CODEC, filter);
+		int mask = 0;
+		for (int i = 0; i < 4; i++) {
+			if (framed[i]) {
+				mask |= 1 << i;
+				if (!frameItems[i].isEmpty()) {
+					out.store("frame_" + i, ItemStack.CODEC, frameItems[i]);
+				}
+			}
 		}
+		out.putInt("frames", mask);
 	}
 
 	@Override
@@ -393,9 +455,14 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!tryLoadLootTable(in)) {
 			ContainerHelper.loadAllItems(in, items);
 		}
-		filter = in.read("filter", ItemStack.CODEC)
-				.or(() -> in.read("filter_item", BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
-				.orElse(ItemStack.EMPTY);
+		int mask = in.getIntOr("frames", 0);
+		for (int i = 0; i < 4; i++) {
+			final int k = i;
+			framed[i] = (mask >> i & 1) == 1;
+			frameItems[i] = in.read("frame_" + i, ItemStack.CODEC)
+					.or(() -> in.read("frame_item_" + k, BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
+					.orElse(ItemStack.EMPTY);
+		}
 		fill = in.getIntOr("fill", 0); // client: from the update tag
 	}
 
@@ -424,13 +491,20 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
 	}
 
-	/** Clients get only the frame's item (to draw it), not the food. */
+	/** Clients get the frames, their items and the fill (to draw them), not the food. */
 	@Override
 	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
 		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-		if (!filter.isEmpty()) {
-			tag.putString("filter_item", BuiltInRegistries.ITEM.getKey(filter.getItem()).toString());
+		int mask = 0;
+		for (int i = 0; i < 4; i++) {
+			if (framed[i]) {
+				mask |= 1 << i;
+				if (!frameItems[i].isEmpty()) {
+					tag.putString("frame_item_" + i, BuiltInRegistries.ITEM.getKey(frameItems[i].getItem()).toString());
+				}
+			}
 		}
+		tag.putInt("frames", mask);
 		tag.putInt("fill", computeFill());
 		return tag;
 	}

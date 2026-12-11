@@ -54,25 +54,6 @@
         "model": "animal_breeder:block/breeder_end_pos",
         "y": 90
       }
-    },
-    {
-      "when": {
-        "axis": "x",
-        "framed": "true"
-      },
-      "apply": {
-        "model": "animal_breeder:block/trough_frames"
-      }
-    },
-    {
-      "when": {
-        "axis": "z",
-        "framed": "true"
-      },
-      "apply": {
-        "model": "animal_breeder:block/trough_frames",
-        "y": 90
-      }
     }
   ]
 }

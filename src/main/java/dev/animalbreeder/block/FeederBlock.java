@@ -40,8 +40,6 @@ public class FeederBlock extends BaseEntityBlock {
 	/** Joined to the trough on its negative end (west / north) or positive end (east / south): that end wall is gone. */
 	public static final BooleanProperty NEG = BooleanProperty.create("neg");
 	public static final BooleanProperty POS = BooleanProperty.create("pos");
-	/** An item frame fitted to the long sides (owner, 2026-12-12: right-click any trough with a frame); it filters. */
-	public static final BooleanProperty FRAMED = BooleanProperty.create("framed");
 
 	// 16 long and 10 wide, so which way a trough runs is plain to see (owner, 2026-12-12).
 	private static final VoxelShape BODY_X = Shapes.or(Block.box(0, 0, 3, 16, 2, 13), // floor
@@ -61,7 +59,7 @@ public class FeederBlock extends BaseEntityBlock {
 	public FeederBlock(Properties props, Kind kind) {
 		super(props);
 		this.kind = kind;
-		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false).setValue(FRAMED, false));
+		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false));
 	}
 
 	public Kind kind() {
@@ -70,7 +68,7 @@ public class FeederBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(AXIS, NEG, POS, FRAMED);
+		builder.add(AXIS, NEG, POS);
 	}
 
 	/**
@@ -178,38 +176,33 @@ public class FeederBlock extends BaseEntityBlock {
 		return state.getValue(AXIS) == Direction.Axis.X ? COLLISION_X : COLLISION_Z;
 	}
 
-	/** A long side's outside face (where a frame goes)? */
-	private static boolean onLongSide(BlockState state, BlockHitResult hit) {
-		Direction face = hit.getDirection();
-		return face.getAxis().isHorizontal() && face.getAxis() != state.getValue(AXIS);
+	/**
+	 * Sneak + right-click a face with an item frame fits a frame there (owner, 2026-12-12): a long side, or an end that
+	 * isn't joined. Called from the use-block event, so vanilla never hangs an item frame entity on a trough.
+	 */
+	public static InteractionResult fitFrame(Level level, BlockPos pos, Player player, net.minecraft.world.item.ItemStack stack, Direction face) {
+		BlockState state = level.getBlockState(pos);
+		if (!(level.getBlockEntity(pos) instanceof FeederBlockEntity be) || !FeederBlockEntity.canFrame(state, face) || be.hasFrame(face)) {
+			return InteractionResult.FAIL; // no frame here (top, a joined end, already framed): and no vanilla frame either
+		}
+		if (!level.isClientSide()) {
+			be.setFrame(face, true);
+			stack.consume(1, player);
+			level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+		}
+		return InteractionResult.SUCCESS;
 	}
 
-	/**
-	 * On a long side: an item frame fits a frame (any trough); an item on an empty frame goes in (one of it, like an
-	 * item frame). Anything else opens the trough.
-	 */
+	/** An item on an empty frame goes in (one of it, like an item frame). Anything else opens the trough. */
 	@Override
 	protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		if (!onLongSide(state, hit) || !(level.getBlockEntity(pos) instanceof FeederBlockEntity be)) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
-		}
-		if (!state.getValue(FRAMED)) {
-			if (!stack.is(net.minecraft.world.item.Items.ITEM_FRAME)) {
-				return InteractionResult.TRY_WITH_EMPTY_HAND;
-			}
-			if (!level.isClientSide()) {
-				level.setBlock(pos, state.setValue(FRAMED, true), Block.UPDATE_ALL);
-				stack.consume(1, player);
-				level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
-			}
-			return InteractionResult.SUCCESS;
-		}
-		if (!be.filter().isEmpty()) {
+		Direction face = hit.getDirection();
+		if (!(level.getBlockEntity(pos) instanceof FeederBlockEntity be) || !be.hasFrame(face) || !be.frameItem(face).isEmpty()) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (!level.isClientSide()) {
-			be.setFilter(stack.copyWithCount(1));
+			be.setFrameItem(face, stack);
 			stack.consume(1, player);
 			level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
 		}
@@ -222,16 +215,17 @@ public class FeederBlock extends BaseEntityBlock {
 	 */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (state.getValue(FRAMED) && onLongSide(state, hit) && level.getBlockEntity(pos) instanceof FeederBlockEntity framed) {
-			net.minecraft.world.item.ItemStack out = framed.filter();
+		Direction face = hit.getDirection();
+		if (level.getBlockEntity(pos) instanceof FeederBlockEntity framed && framed.hasFrame(face)) {
+			net.minecraft.world.item.ItemStack out = framed.frameItem(face);
 			if (!out.isEmpty() || player.isSecondaryUseActive()) {
 				if (!level.isClientSide()) {
 					if (out.isEmpty()) {
 						out = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ITEM_FRAME);
-						level.setBlock(pos, state.setValue(FRAMED, false), Block.UPDATE_ALL);
+						framed.setFrame(face, false);
 						level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
 					} else {
-						framed.setFilter(net.minecraft.world.item.ItemStack.EMPTY);
+						framed.setFrameItem(face, net.minecraft.world.item.ItemStack.EMPTY);
 						level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
 					}
 					if (!player.addItem(out)) {

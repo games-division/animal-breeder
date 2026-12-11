@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.2.3 (2026-12-12)
+- **One frame per face, each its own filter**: sneak + right-click a trough's side or end with an item frame to fit a frame on that face (ends only while not joined). Each frame filters on its own, so several frames let several kinds of animal feed (wheat and carrots: cows, pigs and rabbits). An empty frame doesn't restrict anything. Every frame is the same fitted size, on sides and ends alike. Right-click a frame with an item to fill it, with an empty hand to take the item out; sneak with an empty hand on an empty frame to take it off. Vanilla item frames can no longer be hung on a trough. Joining a framed end to another trough drops that end's frame.
+
 ## 0.2.2 (2026-12-12)
 - **Troughs show how full they are**: feed fills the inside of a trough in four steps (a few items, a quarter, half, nearly full), like a composter. Its own mixed-grain texture, so it can't be mistaken for compost. A joined pair shows the fill of both halves together.
 
