@@ -90,6 +90,17 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
 Overlaps: wheat (cow, mooshroom, sheep, goat), carrot (pig, rabbit), raw fish (cat, ocelot). Not breedable: mule,
 parrot, polar bear, skeleton / zombie horse, camel husk, happy ghast, villagers (they breed their own way).
 
+## 7a. Revised 2026-12-12 (owner): one Breeder plus a Filtered Breeder (replaces the per-animal Breeders below)
+
+- **Breeder** (standard, universal): attracts any animal it has food for. **No golden apple**: planks in a U with
+  slabs along the bottom (`P P / P P / SSS`).
+- **Filtered Breeder**: a Breeder **plus an item frame** (shapeless). It has a **frame built into its side** that
+  takes an item to filter it: an animal's key item (table below) means that animal only; any other item means the
+  animals that breed on it (carrots: pigs and rabbits). Empty frame: any animal. Right-click the frame with an item to
+  put one in (it uses one, like an item frame); right-click it with an empty hand to take it out. A joined pair of
+  Filtered Breeders accepts what either frame allows.
+- The 25 per-animal Breeder recipes are dropped. The key table stays: it's what the frames and gates read.
+
 ## 7. Breeder kinds and animal keys (owner, 2026-12-12)
 
 - **Universal Breeder:** golden apple in the recipe's centre; breeds any animal (with that animal's own food in the
