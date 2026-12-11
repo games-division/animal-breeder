@@ -11,5 +11,6 @@ public class AnimalBreederClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		BlockEntityRendererRegistry.register(ModBlockEntities.FEEDER, FeederRenderer::new);
+		BlockEntityRendererRegistry.register(ModBlockEntities.GATE, GateRenderer::new);
 	}
 }

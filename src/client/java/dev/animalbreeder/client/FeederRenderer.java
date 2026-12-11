@@ -45,8 +45,6 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 	/** Feed surface heights (px) for fill 1..4: the floor is at 2, the walls' top at 9. */
 	private static final float[] FEED_Y = {3.5F, 5F, 6.5F, 8F};
 	private static final RenderType FEED = RenderTypes.entitySolid(dev.animalbreeder.AnimalBreeder.id("textures/block/feed.png"));
-	private static final RenderType FRAME_WOOD = RenderTypes.entitySolid(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/birch_planks.png"));
-	private static final RenderType FRAME_BACK = RenderTypes.entitySolid(net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/item_frame.png"));
 
 	@Override
 	public State createRenderState() {
@@ -81,57 +79,9 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			int i = d.get2DDataValue();
 			if (s.framed[i]) {
-				submitFrame(s, d, s.items[i], pose, collector);
+				FrameRender.submit(pose, collector, s.lightCoords, d, d.getAxis() != s.axis ? 5F / 16F : 7F / 16F, 1F, s.items[i]);
 			}
 		}
-	}
-
-	/**
-	 * One frame, the same size on every face (8 x 8 px: a 1 px birch border round a 6 x 6 leather back), centred, 1..9 px
-	 * up, standing 0.75 px off the wall; an end stops 1 px short of the block edge to make room for it.
-	 */
-	private static void submitFrame(State s, Direction face, ItemStackRenderState item, PoseStack pose, SubmitNodeCollector collector) {
-		boolean longSide = face.getAxis() != s.axis;
-		float back = longSide ? 5F / 16F : 7F / 16F; // the wall's outer face: long sides 5 px out, closed ends 7 px
-		int light = s.lightCoords;
-		pose.pushPose();
-		pose.translate(0.5F, 0F, 0.5F);
-		pose.rotateDegrees(Axis.YP, switch (face) { case EAST -> 90F; case NORTH -> 180F; case WEST -> -90F; default -> 0F; });
-		// Now facing +Z; x across the face, y up.
-		float b0 = back, bw = back + 0.75F / 16F, bp = back + 0.5F / 16F;
-		collector.submitCustomGeometry(pose, FRAME_WOOD, (p, vc) -> {
-			box(p, vc, light, -4, 1, -3, 9, b0, bw); // left post   (x -4..-3)
-			box(p, vc, light, 3, 1, 4, 9, b0, bw);   // right post  (x 3..4)
-			box(p, vc, light, -3, 1, 3, 2, b0, bw);  // bottom rail
-			box(p, vc, light, -3, 8, 3, 9, b0, bw);  // top rail
-		});
-		collector.submitCustomGeometry(pose, FRAME_BACK, (p, vc) -> box(p, vc, light, -3, 2, 3, 8, b0, bp));
-		if (!item.isEmpty()) {
-			pose.translate(0F, 5F / 16F, bp + 0.005F);
-			pose.scale(0.3F, 0.3F, 0.3F);
-			item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
-		}
-		pose.popPose();
-	}
-
-	/** A box x0..x1, y0..y1 (px) across the face, z0..z1 (blocks) out from the centre; texture mapped by px. */
-	private static void box(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer vc, int light, float x0, float y0, float x1, float y1, float z0, float z1) {
-		float X0 = x0 / 16F, X1 = x1 / 16F, Y0 = y0 / 16F, Y1 = y1 / 16F;
-		float u0 = (x0 + 8) / 16F, u1 = (x1 + 8) / 16F, v0 = 1 - y1 / 16F, v1 = 1 - y0 / 16F;
-		quad(p, vc, light, 0, 0, 1, X0, Y0, z1, X1, Y0, z1, X1, Y1, z1, X0, Y1, z1, u0, v1, u1, v0); // front
-		quad(p, vc, light, 0, 1, 0, X0, Y1, z1, X1, Y1, z1, X1, Y1, z0, X0, Y1, z0, u0, v0, u1, v0 + (z1 - z0)); // top
-		quad(p, vc, light, 0, -1, 0, X0, Y0, z0, X1, Y0, z0, X1, Y0, z1, X0, Y0, z1, u0, v1, u1, v1 + (z1 - z0)); // bottom
-		quad(p, vc, light, -1, 0, 0, X0, Y0, z0, X0, Y0, z1, X0, Y1, z1, X0, Y1, z0, u0, v1, u0 + (z1 - z0), v0); // left
-		quad(p, vc, light, 1, 0, 0, X1, Y0, z1, X1, Y0, z0, X1, Y1, z0, X1, Y1, z1, u1, v1, u1 + (z1 - z0), v0); // right
-	}
-
-	private static void quad(PoseStack.Pose p, com.mojang.blaze3d.vertex.VertexConsumer vc, int light, float nx, float ny, float nz,
-			float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
-			float u0, float v0, float u1, float v1) {
-		vc.addVertex(p, ax, ay, az).setColor(0xFFFFFFFF).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
-		vc.addVertex(p, bx, by, bz).setColor(0xFFFFFFFF).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
-		vc.addVertex(p, cx, cy, cz).setColor(0xFFFFFFFF).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
-		vc.addVertex(p, dx, dy, dz).setColor(0xFFFFFFFF).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
 	}
 
 	/** The feed: a flat surface filling the inside of the trough, higher the fuller it is (like a composter). */

@@ -1,0 +1,77 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package dev.animalbreeder.block;
+
+import dev.animalbreeder.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/** A gate's frames (the gate itself keeps nothing else). */
+public class GateBlockEntity extends BlockEntity implements Frames.Holder {
+	private final Frames frames = new Frames();
+
+	public GateBlockEntity(BlockPos pos, BlockState state) {
+		super(ModBlockEntities.GATE, pos, state);
+	}
+
+	@Override
+	public Frames frames() {
+		return frames;
+	}
+
+	@Override
+	public boolean canFrame(BlockState state, Direction face) {
+		return GateBlock.canFrame(state, face);
+	}
+
+	@Override
+	public void framesChanged() {
+		setChanged();
+		if (level != null) {
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null) {
+			frames.dropAll(level, pos);
+		}
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput out) {
+		super.saveAdditional(out);
+		frames.save(out);
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput in) {
+		super.loadAdditional(in);
+		frames.load(in);
+	}
+
+	@Override
+	public Packet<ClientGamePacketListener> getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		frames.writeSync(tag);
+		return tag;
+	}
+}

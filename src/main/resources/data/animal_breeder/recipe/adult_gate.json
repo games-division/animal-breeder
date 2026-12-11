@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "#minecraft:fence_gates",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "animal_breeder:adult_gate",
+    "count": 1
+  }
+}

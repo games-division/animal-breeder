@@ -6,5 +6,7 @@
   "status.animal_breeder.none": "No animal within 8 blocks eats this food",
   "status.animal_breeder.breeder": "%1$s: %2$s nearby, %3$s ready, %4$s resting, %5$s young",
   "status.animal_breeder.full": "%1$s: %2$s nearby, at the limit of %6$s: not breeding",
-  "status.animal_breeder.nursery": "%1$s: %5$s young to feed (%2$s nearby)"
+  "status.animal_breeder.nursery": "%1$s: %5$s young to feed (%2$s nearby)",
+  "block.animal_breeder.adult_gate": "Adult Gate",
+  "block.animal_breeder.baby_gate": "Baby Gate"
 }

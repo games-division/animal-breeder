@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** The Breeder and the Nursery: feeders (troughs) that share one block entity. Either can have a frame fitted. */
+/** The Breeder and the Nursery (feeders / troughs), and the Adult and Baby Gates. */
 public final class ModBlocks {
 	private ModBlocks() {}
 
@@ -26,6 +26,12 @@ public final class ModBlocks {
 
 	public static final Block NURSERY = registerBlock("nursery", p -> new FeederBlock(p, FeederBlock.Kind.NURSERY));
 	public static final Item NURSERY_ITEM = registerItem("nursery", NURSERY);
+
+	public static final Block ADULT_GATE = registerBlock("adult_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.ADULT));
+	public static final Item ADULT_GATE_ITEM = registerItem("adult_gate", ADULT_GATE);
+
+	public static final Block BABY_GATE = registerBlock("baby_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.BABY));
+	public static final Item BABY_GATE_ITEM = registerItem("baby_gate", BABY_GATE);
 
 	private static BlockBehaviour.Properties props() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion();

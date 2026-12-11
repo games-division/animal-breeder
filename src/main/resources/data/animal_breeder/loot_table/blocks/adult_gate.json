@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "animal_breeder:adult_gate"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "animal_breeder:blocks/adult_gate"
+}

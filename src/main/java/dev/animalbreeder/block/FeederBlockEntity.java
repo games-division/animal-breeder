@@ -55,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>Nursery: babies eat and grow up faster (vanilla: each feeding takes 10% off the time left).</li>
  * </ul>
  */
-public class FeederBlockEntity extends RandomizableContainerBlockEntity {
+public class FeederBlockEntity extends RandomizableContainerBlockEntity implements Frames.Holder {
 	public static final int SIZE = 27;
 	public static final int RANGE = 8;
 	public static final int CAP = 16;
@@ -174,7 +174,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	/** Horses and donkeys breed on golden food, llamas on hay bales; the rest on their vanilla food. */
-	private static boolean breedsOn(Animal a, ItemStack s) {
+	public static boolean breedsOn(Animal a, ItemStack s) {
 		EntityType<?> t = a.getType();
 		if (t == EntityTypes.LLAMA || t == EntityTypes.TRADER_LLAMA) {
 			return s.is(Items.HAY_BLOCK);
@@ -330,12 +330,16 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 
 	// ---- frames (each a filter), container, saving --------------------------------------------------------
 
-	/** Frames fitted to the trough's faces, by {@link Direction#get2DDataValue()} (owner, 2026-12-12: one per face). */
-	private final boolean[] framed = new boolean[4];
-	private final ItemStack[] frameItems = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+	private final Frames frames = new Frames();
 
-	/** Can a frame go on this face: a long side, or an end that isn't joined to another trough? */
-	public static boolean canFrame(BlockState state, Direction face) {
+	@Override
+	public Frames frames() {
+		return frames;
+	}
+
+	/** A long side, or an end that isn't joined to another trough. */
+	@Override
+	public boolean canFrame(BlockState state, Direction face) {
 		if (!face.getAxis().isHorizontal()) {
 			return false;
 		}
@@ -346,29 +350,15 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	public boolean hasFrame(Direction face) {
-		return face.getAxis().isHorizontal() && framed[face.get2DDataValue()];
+		return frames.has(face);
 	}
 
-	/** The item in the frame on this face (empty if none). A copy. */
 	public ItemStack frameItem(Direction face) {
-		return hasFrame(face) ? frameItems[face.get2DDataValue()].copy() : ItemStack.EMPTY;
+		return frames.item(face);
 	}
 
-	public void setFrame(Direction face, boolean on) {
-		int i = face.get2DDataValue();
-		framed[i] = on;
-		if (!on) {
-			frameItems[i] = ItemStack.EMPTY;
-		}
-		framesChanged();
-	}
-
-	public void setFrameItem(Direction face, ItemStack stack) {
-		frameItems[face.get2DDataValue()] = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
-		framesChanged();
-	}
-
-	private void framesChanged() {
+	@Override
+	public void framesChanged() {
 		setChanged();
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
@@ -378,55 +368,34 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	/** An end that has been joined loses its frame (and item): drop them. */
 	private void dropFramesOnJoinedEnds(ServerLevel level) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (hasFrame(d) && !canFrame(getBlockState(), d)) {
-				dropFrame(level, worldPosition, d);
-				framed[d.get2DDataValue()] = false;
+			if (frames.has(d) && !canFrame(getBlockState(), d)) {
+				frames.drop(level, worldPosition, d);
 				framesChanged();
 			}
 		}
 	}
 
-	private void dropFrame(Level level, BlockPos pos, Direction d) {
-		int i = d.get2DDataValue();
-		net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.ITEM_FRAME));
-		if (!frameItems[i].isEmpty()) {
-			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, frameItems[i]);
-			frameItems[i] = ItemStack.EMPTY;
-		}
-	}
-
 	/**
-	 * May this trough feed animal {@code a}? Each frame is its own filter (owner, 2026-12-12): with no item in any frame
-	 * (of either half of a pair), any animal; otherwise an animal one of them allows (its key item, or an item that
-	 * isn't a key and the animal eats).
+	 * May this trough feed animal {@code a}? Each frame is its own filter: with no item in any frame (of either half of
+	 * a pair), any animal; otherwise an animal one of them allows.
 	 */
 	private boolean allows(Animal a, FeederBlockEntity partner) {
-		boolean any = false;
-		for (FeederBlockEntity half : partner == null ? List.of(this) : List.of(this, partner)) {
-			for (int i = 0; i < 4; i++) {
-				ItemStack f = half.framed[i] ? half.frameItems[i] : ItemStack.EMPTY;
-				if (f.isEmpty()) {
-					continue;
-				}
-				any = true;
-				List<EntityType<?>> keyed = AnimalKeys.animalsFor(f);
-				if (keyed.isEmpty() ? breedsOn(a, f) : keyed.contains(a.getType())) {
-					return true;
-				}
+		List<FeederBlockEntity> halves = partner == null ? List.of(this) : List.of(this, partner);
+		boolean filtering = false;
+		for (FeederBlockEntity half : halves) {
+			if (half.frames.anyAllows(a)) {
+				return true;
 			}
+			filtering |= half.frames.filtering();
 		}
-		return !any;
+		return !filtering;
 	}
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
 		if (level != null) {
-			for (Direction d : Direction.Plane.HORIZONTAL) {
-				if (hasFrame(d)) {
-					dropFrame(level, pos, d);
-				}
-			}
+			frames.dropAll(level, pos);
 		}
 	}
 
@@ -436,16 +405,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!trySaveLootTable(out)) {
 			ContainerHelper.saveAllItems(out, items);
 		}
-		int mask = 0;
-		for (int i = 0; i < 4; i++) {
-			if (framed[i]) {
-				mask |= 1 << i;
-				if (!frameItems[i].isEmpty()) {
-					out.store("frame_" + i, ItemStack.CODEC, frameItems[i]);
-				}
-			}
-		}
-		out.putInt("frames", mask);
+		frames.save(out);
 	}
 
 	@Override
@@ -455,14 +415,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!tryLoadLootTable(in)) {
 			ContainerHelper.loadAllItems(in, items);
 		}
-		int mask = in.getIntOr("frames", 0);
-		for (int i = 0; i < 4; i++) {
-			final int k = i;
-			framed[i] = (mask >> i & 1) == 1;
-			frameItems[i] = in.read("frame_" + i, ItemStack.CODEC)
-					.or(() -> in.read("frame_item_" + k, BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
-					.orElse(ItemStack.EMPTY);
-		}
+		frames.load(in);
 		fill = in.getIntOr("fill", 0); // client: from the update tag
 	}
 
@@ -495,16 +448,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	@Override
 	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
 		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-		int mask = 0;
-		for (int i = 0; i < 4; i++) {
-			if (framed[i]) {
-				mask |= 1 << i;
-				if (!frameItems[i].isEmpty()) {
-					tag.putString("frame_item_" + i, BuiltInRegistries.ITEM.getKey(frameItems[i].getItem()).toString());
-				}
-			}
-		}
-		tag.putInt("frames", mask);
+		frames.writeSync(tag);
 		tag.putInt("fill", computeFill());
 		return tag;
 	}

@@ -14,9 +14,12 @@ public final class ModBlockEntities {
 	private ModBlockEntities() {}
 
 	public static BlockEntityType<FeederBlockEntity> FEEDER;
+	public static BlockEntityType<dev.animalbreeder.block.GateBlockEntity> GATE;
 
 	public static void init() {
 		FEEDER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, AnimalBreeder.id("feeder"),
 				new BlockEntityType<>(FeederBlockEntity::new, Set.of(ModBlocks.BREEDER, ModBlocks.NURSERY)));
+		GATE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, AnimalBreeder.id("gate"),
+				new BlockEntityType<>(dev.animalbreeder.block.GateBlockEntity::new, Set.of(ModBlocks.ADULT_GATE, ModBlocks.BABY_GATE)));
 	}
 }

@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.animalbreeder.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "WalkNodeEvaluatorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

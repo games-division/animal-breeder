@@ -26,15 +26,15 @@ public final class AnimalBreeder implements ModInitializer {
 		ModBlocks.init();
 		ModBlockEntities.init();
 		ModCreativeTab.init();
-		// Sneak + right-click a trough with an item frame fits one of our frames (vanilla would skip the block and hang
+		// Sneak + right-click a trough or gate with an item frame fits one of our frames (vanilla would skip the block and hang
 		// an item frame entity on it).
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
 			if (player.isSpectator() || !player.isSecondaryUseActive() || !stack.is(net.minecraft.world.item.Items.ITEM_FRAME)
-					|| !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof dev.animalbreeder.block.FeederBlock)) {
+					|| !(level.getBlockEntity(hit.getBlockPos()) instanceof dev.animalbreeder.block.Frames.Holder)) {
 				return net.minecraft.world.InteractionResult.PASS;
 			}
-			return dev.animalbreeder.block.FeederBlock.fitFrame(level, hit.getBlockPos(), player, stack, hit.getDirection());
+			return dev.animalbreeder.block.Frames.fit(level, hit.getBlockPos(), player, stack, hit.getDirection());
 		});
 		LOGGER.info("Animal Breeder loaded");
 	}
