@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.2.2 (2026-12-12)
+- **Troughs show how full they are**: feed fills the inside of a trough in four steps (a few items, a quarter, half, nearly full), like a composter. Its own mixed-grain texture, so it can't be mistaken for compost. A joined pair shows the fill of both halves together.
+
 ## 0.2.1 (2026-12-12)
 - **Frames fit any trough**: the Filtered Breeder is gone. Right-click a long side of a Breeder or Nursery with an item frame to fit a frame; right-click the frame with an item to filter, with an empty hand to take the item out, and sneak with an empty hand on an empty frame to take the frame off. Breaking a framed trough drops the frame and its item.
 - **Narrower troughs** (10 pixels wide, 16 long), so it's easy to see which way one runs. Troughs still join end to end; sneak to place one without joining.

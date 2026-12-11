@@ -216,6 +216,44 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		}
 	}
 
+	// ---- fill level (drawn in the trough, like a composter's) ----------------------------------------------
+
+	/** 0 empty, 1..4 how full (a pair shows the fill of both halves together). Synced to clients. */
+	private int fill;
+
+	public int fill() {
+		return fill;
+	}
+
+	/** Comparator-style: 1 = a few items, 4 = nearly full. */
+	private int computeFill() {
+		FeederBlockEntity partner = partner();
+		net.minecraft.world.Container food = partner == null ? this : new net.minecraft.world.CompoundContainer(this, partner);
+		int signal = AbstractContainerMenu.getRedstoneSignalFromContainer(food);
+		return signal == 0 ? 0 : 1 + Math.min(3, (signal - 1) / 4);
+	}
+
+	/** Re-work the fill of this trough and its partner, telling clients if it changed. */
+	public void refreshFill() {
+		if (level == null || level.isClientSide()) {
+			return;
+		}
+		FeederBlockEntity partner = partner();
+		for (FeederBlockEntity half : partner == null ? List.of(this) : List.of(this, partner)) {
+			int f = half.computeFill();
+			if (f != half.fill) {
+				half.fill = f;
+				level.sendBlockUpdated(half.worldPosition, half.getBlockState(), half.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+			}
+		}
+	}
+
+	@Override
+	public void setChanged() {
+		super.setChanged();
+		refreshFill();
+	}
+
 	// ---- status (shown when the trough is opened) ----------------------------------------------------------
 
 	/** One line on how feeding is going, per kind of animal nearby that this trough has food for and may feed. */
@@ -358,6 +396,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		filter = in.read("filter", ItemStack.CODEC)
 				.or(() -> in.read("filter_item", BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
 				.orElse(ItemStack.EMPTY);
+		fill = in.getIntOr("fill", 0); // client: from the update tag
 	}
 
 	@Override
@@ -392,6 +431,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		if (!filter.isEmpty()) {
 			tag.putString("filter_item", BuiltInRegistries.ITEM.getKey(filter.getItem()).toString());
 		}
+		tag.putInt("fill", computeFill());
 		return tag;
 	}
 

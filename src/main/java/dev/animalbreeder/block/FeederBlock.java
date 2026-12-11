@@ -124,6 +124,15 @@ public class FeederBlock extends BaseEntityBlock {
 	}
 
 	/** Pairs keep while both halves point at each other; a lone trough joins a new neighbour that points at it. */
+	/** A join or split changes what a pair's halves show as full. */
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+		super.onPlace(state, level, pos, old, moved);
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FeederBlockEntity be) {
+			be.refreshFill();
+		}
+	}
+
 	@Override
 	protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
 			BlockPos pos, Direction dir, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
