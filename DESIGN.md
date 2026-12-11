@@ -23,15 +23,30 @@ mod depends on the other. It should also work with Sorting Pipes (pipes refillin
   carrots / dandelions / golden carrots (rabbit), golden apples / carrots (horse, donkey), hay bales (llama),
   seagrass (turtle). To list in full from the code before building.
 
-## 3. Feeder (idea)
+## 3. Feeder (owner, 2026-12-12)
 
-- A trough block filled with breeding food, by hand or by pipes / hoppers.
-- Grown animals nearby that are ready to breed (adult, not cooling down, not already in love) walk to it, eat one item,
-  and go into love mode. Babies could eat to grow faster (to decide).
-- **Population cap**: the feeder stops once there are N animals of that kind within its area, so it can't flood the
-  area and slow the server. N set on the feeder (to decide: default and maximum).
+Built **first**, before XP Pipes, so it's ready to produce experience when XP Pipes is tested.
 
-## 4. Open questions
+- **Reservoir:** several normal item slots for food (not ghost slots). Filled by hand, hoppers or Sorting Pipes.
+- **Attracts eligible animals** within a set distance: they walk to it and eat one item (a new AI goal on animals, like
+  vanilla's tempt goal but aimed at the block).
+- **Modes:** breed, grow, or both (owner: a toggle, or two separate craftable blocks; to decide).
+  - Breed: adults that are ready (not cooling down, not in love) eat and go into love mode.
+  - Grow: babies eat and grow faster (vanilla: each feeding takes 10% off the time left).
+- **Population cap**: the feeder stops breeding once there are N animals of that kind within its area, so it can't
+  flood the area and slow the server.
+
+## 4. Age gate (owner, 2026-12-12)
+
+A gate that lets **only adults** or **only babies** past. With a grow feeder behind a babies-only gate, babies born in
+the breeding pen walk through to the nursery; an adults-only gate out of the nursery lets them leave once grown.
+
+- Idea: the block's collision depends on the entity trying to pass (Minecraft passes the entity to the collision check,
+  as scaffolding does): empty for allowed animals, solid for the rest.
+- **Risk to check early:** mob path-finding rates blocks without knowing which mob is asking, so animals may treat the
+  gate as a wall even when allowed through. Needs a look at the 26.3 path-finding code.
+
+## 5. Open questions
 
 - Recipe and look of the feeder.
 - Area size; how animals find it (a new AI goal, like vanilla's tempt goal).
