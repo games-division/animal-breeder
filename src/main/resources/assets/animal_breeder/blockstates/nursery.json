@@ -5,7 +5,16 @@
         "axis": "x"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_body"
+        "model": "animal_breeder:block/nursery_mid"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "neg": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/nursery_neg_open"
       }
     },
     {
@@ -14,7 +23,16 @@
         "neg": "false"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_end_neg"
+        "model": "animal_breeder:block/nursery_neg_closed"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "pos": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/nursery_pos_open"
       }
     },
     {
@@ -23,7 +41,7 @@
         "pos": "false"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_end_pos"
+        "model": "animal_breeder:block/nursery_pos_closed"
       }
     },
     {
@@ -31,7 +49,17 @@
         "axis": "z"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_body",
+        "model": "animal_breeder:block/nursery_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "neg": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/nursery_neg_open",
         "y": 90
       }
     },
@@ -41,7 +69,17 @@
         "neg": "false"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_end_neg",
+        "model": "animal_breeder:block/nursery_neg_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "pos": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/nursery_pos_open",
         "y": 90
       }
     },
@@ -51,7 +89,7 @@
         "pos": "false"
       },
       "apply": {
-        "model": "animal_breeder:block/nursery_end_pos",
+        "model": "animal_breeder:block/nursery_pos_closed",
         "y": 90
       }
     }

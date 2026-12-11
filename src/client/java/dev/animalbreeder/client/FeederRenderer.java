@@ -88,11 +88,11 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 
 	/**
 	 * One frame, the same size on every face (8 x 8 px: a 1 px birch border round a 6 x 6 leather back), centred, 1..9 px
-	 * up. On a long side it stands off the wall; on an end it's set into the end wall, flush with the block's edge.
+	 * up, standing 0.75 px off the wall; an end stops 1 px short of the block edge to make room for it.
 	 */
 	private static void submitFrame(State s, Direction face, ItemStackRenderState item, PoseStack pose, SubmitNodeCollector collector) {
 		boolean longSide = face.getAxis() != s.axis;
-		float back = longSide ? 5F / 16F : 7.25F / 16F; // distance from the centre to the frame's back
+		float back = longSide ? 5F / 16F : 7F / 16F; // the wall's outer face: long sides 5 px out, closed ends 7 px
 		int light = s.lightCoords;
 		pose.pushPose();
 		pose.translate(0.5F, 0F, 0.5F);
@@ -137,7 +137,7 @@ public final class FeederRenderer implements BlockEntityRenderer<FeederBlockEnti
 	/** The feed: a flat surface filling the inside of the trough, higher the fuller it is (like a composter). */
 	private static void submitFeed(State s, PoseStack pose, SubmitNodeCollector collector) {
 		float y = FEED_Y[Math.min(4, s.fill) - 1] / 16F;
-		float x0 = s.neg ? 0F : 2F / 16F, x1 = s.pos ? 1F : 14F / 16F; // up to the end walls, or through a join
+		float x0 = s.neg ? 0F : 3F / 16F, x1 = s.pos ? 1F : 13F / 16F; // up to the end walls, or through a join
 		float z0 = 5F / 16F, z1 = 11F / 16F;
 		int light = s.lightCoords;
 		pose.pushPose();

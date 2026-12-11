@@ -6,14 +6,46 @@
   "elements": [
     {
       "from": [
-        14,
-        2,
-        5
+        13,
+        0,
+        3
       ],
       "to": [
-        16,
+        15,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        2,
+        3
+      ],
+      "to": [
+        15,
         9,
-        11
+        13
       ],
       "faces": {
         "north": {

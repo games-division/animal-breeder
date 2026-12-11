@@ -41,18 +41,39 @@ public class FeederBlock extends BaseEntityBlock {
 	public static final BooleanProperty NEG = BooleanProperty.create("neg");
 	public static final BooleanProperty POS = BooleanProperty.create("pos");
 
-	// 16 long and 10 wide, so which way a trough runs is plain to see (owner, 2026-12-12).
-	private static final VoxelShape BODY_X = Shapes.or(Block.box(0, 0, 3, 16, 2, 13), // floor
-			Block.box(0, 2, 3, 16, 9, 5), Block.box(0, 2, 11, 16, 9, 13)); // long sides
-	private static final VoxelShape NEG_X = Block.box(0, 2, 5, 2, 9, 11);
-	private static final VoxelShape POS_X = Block.box(14, 2, 5, 16, 9, 11);
-	private static final VoxelShape BODY_Z = Shapes.or(Block.box(3, 0, 0, 13, 2, 16),
-			Block.box(3, 2, 0, 5, 9, 16), Block.box(11, 2, 0, 13, 9, 16));
-	private static final VoxelShape NEG_Z = Block.box(5, 2, 0, 11, 9, 2);
-	private static final VoxelShape POS_Z = Block.box(5, 2, 14, 11, 9, 16);
-	/** Fence height, so animals can't climb onto the trough and out of a pen (owner, 2026-12-12). */
-	private static final VoxelShape COLLISION_X = Block.box(0, 0, 3, 16, 24, 13);
-	private static final VoxelShape COLLISION_Z = Block.box(3, 0, 0, 13, 24, 16);
+	// 10 wide, so which way a trough runs is plain to see. A closed end stops 1 px short of the block edge, leaving room
+	// for an end frame; a joined end runs to the edge to meet its partner (owner, 2026-12-12).
+	private static final VoxelShape MID_X = Shapes.or(Block.box(3, 0, 3, 13, 2, 13), // floor
+			Block.box(3, 2, 3, 13, 9, 5), Block.box(3, 2, 11, 13, 9, 13)); // long sides
+	private static final VoxelShape NEG_OPEN_X = Shapes.or(Block.box(0, 0, 3, 3, 2, 13), Block.box(0, 2, 3, 3, 9, 5), Block.box(0, 2, 11, 3, 9, 13));
+	private static final VoxelShape NEG_CLOSED_X = Shapes.or(Block.box(1, 0, 3, 3, 2, 13), Block.box(1, 2, 3, 3, 9, 13));
+	private static final VoxelShape POS_OPEN_X = Shapes.or(Block.box(13, 0, 3, 16, 2, 13), Block.box(13, 2, 3, 16, 9, 5), Block.box(13, 2, 11, 16, 9, 13));
+	private static final VoxelShape POS_CLOSED_X = Shapes.or(Block.box(13, 0, 3, 15, 2, 13), Block.box(13, 2, 3, 15, 9, 13));
+
+	/** The X-axis shape turned to run along Z (x ↔ z). */
+	private static VoxelShape toZ(VoxelShape x) {
+		VoxelShape[] out = {Shapes.empty()};
+		x.forAllBoxes((x0, y0, z0, x1, y1, z1) -> out[0] = Shapes.or(out[0], Shapes.box(z0, y0, x0, z1, y1, x1)));
+		return out[0];
+	}
+
+	private static final VoxelShape[] SHAPES = new VoxelShape[8]; // [axisZ][neg][pos]
+	private static final VoxelShape[] COLLISION = new VoxelShape[8];
+
+	static {
+		for (int i = 0; i < 8; i++) {
+			boolean z = (i & 4) != 0, neg = (i & 2) != 0, pos = (i & 1) != 0;
+			VoxelShape x = Shapes.or(MID_X, neg ? NEG_OPEN_X : NEG_CLOSED_X, pos ? POS_OPEN_X : POS_CLOSED_X);
+			// Fence height, so animals can't climb onto the trough and out of a pen (owner, 2026-12-12).
+			VoxelShape c = Block.box(neg ? 0 : 1, 0, 3, pos ? 16 : 15, 24, 13);
+			SHAPES[i] = z ? toZ(x) : x;
+			COLLISION[i] = z ? toZ(c) : c;
+		}
+	}
+
+	private static int shapeIndex(BlockState state) {
+		return (state.getValue(AXIS) == Direction.Axis.Z ? 4 : 0) | (state.getValue(NEG) ? 2 : 0) | (state.getValue(POS) ? 1 : 0);
+	}
 
 	private final Kind kind;
 
@@ -160,20 +181,12 @@ public class FeederBlock extends BaseEntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		boolean x = state.getValue(AXIS) == Direction.Axis.X;
-		VoxelShape shape = x ? BODY_X : BODY_Z;
-		if (!state.getValue(NEG)) {
-			shape = Shapes.or(shape, x ? NEG_X : NEG_Z);
-		}
-		if (!state.getValue(POS)) {
-			shape = Shapes.or(shape, x ? POS_X : POS_Z);
-		}
-		return shape;
+		return SHAPES[shapeIndex(state)];
 	}
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		return state.getValue(AXIS) == Direction.Axis.X ? COLLISION_X : COLLISION_Z;
+		return COLLISION[shapeIndex(state)];
 	}
 
 	/**
