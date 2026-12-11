@@ -48,7 +48,49 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   there can rate the gate open for allowed animals and blocked for the rest, so allowed animals plan routes through it
   and the others don't try. Risk resolved, pending a test.
 
-## 5. Open questions
+## 5. Decided 2026-12-12 (owner)
+
+- **Breeder recipe:** a half barrel, shaped like a boat (planks in a U) with **slabs along the bottom row** and a
+  **food item in the centre**. **Any food** (`#c:foods` convention tag), so a player isn't held back by where they
+  spawned. Vanilla crafting takes one item per slot, so "16 wheat" isn't possible in a normal recipe (see open
+  questions).
+- **Nursery recipe:** to decide; owner's idea: a bottle or bucket, "hand raising a calf".
+- **Look:** a **trough**; placing a second next to the first **extends it**, as chests join into a double chest.
+- **Gates:** no golden carrot. Something that takes some effort and isn't animal specific, **or** make the gates
+  animal specific (a gate with a carrot sorts pigs, with wheat sorts cows). Breeding foods overlap, so this needs the
+  food list (below).
+- **Players can't pass the gates** (for now).
+- **Animals:** every animal that can breed.
+
+## 6. Breeding foods (26.3 item tags `minecraft:*_food`, 2026-12-12)
+
+| Food | Animals |
+|---|---|
+| Wheat | cow, mooshroom, sheep, goat; llama (hay bale) |
+| Carrot, potato, beetroot | pig (carrot also rabbit) |
+| Carrot, golden carrot, dandelion | rabbit |
+| Seeds (wheat, melon, pumpkin, beetroot, torchflower), pitcher pod | chicken |
+| Golden apple, golden carrot | horse, donkey (tamed) |
+| Hay bale | llama, trader llama (tamed) |
+| Meat | wolf (tamed) |
+| Raw cod, raw salmon | cat (tamed), ocelot |
+| Cactus | camel |
+| Torchflower seeds | sniffer (lays an egg) |
+| Seagrass | turtle (lays eggs on sand) |
+| Slime ball | frog (lays frogspawn) |
+| Bucket of tropical fish | axolotl |
+| Flowers | bee |
+| Sweet berries, glow berries | fox |
+| Bamboo | panda (needs bamboo nearby) |
+| Warped fungus | strider |
+| Crimson fungus | hoglin |
+| Spider eye | armadillo |
+| To check in code | nautilus, sulfur cube |
+
+Overlaps: wheat (cow, mooshroom, sheep, goat), carrot (pig, rabbit), raw fish (cat, ocelot). Not breedable: mule,
+parrot, polar bear, skeleton / zombie horse, camel husk, happy ghast, villagers (they breed their own way).
+
+## 7. Open questions
 
 - Recipes and looks of the Breeder, Nursery and the two gates.
 - Whether players pass the gates (open like a fence gate?).
