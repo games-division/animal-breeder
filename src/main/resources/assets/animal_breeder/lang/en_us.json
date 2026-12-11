@@ -1,6 +1,10 @@
 {
   "block.animal_breeder.breeder": "Breeder",
-  "block.animal_breeder.filtered_breeder": "Filtered Breeder",
   "block.animal_breeder.nursery": "Nursery",
-  "itemGroup.animal_breeder": "Animal Breeder"
+  "itemGroup.animal_breeder": "Animal Breeder",
+  "status.animal_breeder.empty": "No food in the trough",
+  "status.animal_breeder.none": "No animal within 8 blocks eats this food",
+  "status.animal_breeder.breeder": "%1$s: %2$s nearby, %3$s ready, %4$s resting, %5$s young",
+  "status.animal_breeder.full": "%1$s: %2$s nearby, at the limit of %6$s: not breeding",
+  "status.animal_breeder.nursery": "%1$s: %5$s young to feed (%2$s nearby)"
 }

@@ -34,32 +34,34 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * faster). 27 slots of food, like a barrel. The trough runs along its axis (the player's facing when placed).
  */
 public class FeederBlock extends BaseEntityBlock {
-	/** BREEDER: any animal it has food for; FILTERED: a Breeder with a frame on its long sides that sets the animal. */
-	public enum Kind { BREEDER, FILTERED, NURSERY }
+	public enum Kind { BREEDER, NURSERY }
 
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 	/** Joined to the trough on its negative end (west / north) or positive end (east / south): that end wall is gone. */
 	public static final BooleanProperty NEG = BooleanProperty.create("neg");
 	public static final BooleanProperty POS = BooleanProperty.create("pos");
+	/** An item frame fitted to the long sides (owner, 2026-12-12: right-click any trough with a frame); it filters. */
+	public static final BooleanProperty FRAMED = BooleanProperty.create("framed");
 
-	private static final VoxelShape BODY_X = Shapes.or(Block.box(0, 0, 1, 16, 2, 15), // floor
-			Block.box(0, 2, 1, 16, 9, 3), Block.box(0, 2, 13, 16, 9, 15)); // long sides
-	private static final VoxelShape NEG_X = Block.box(0, 2, 3, 2, 9, 13);
-	private static final VoxelShape POS_X = Block.box(14, 2, 3, 16, 9, 13);
-	private static final VoxelShape BODY_Z = Shapes.or(Block.box(1, 0, 0, 15, 2, 16),
-			Block.box(1, 2, 0, 3, 9, 16), Block.box(13, 2, 0, 15, 9, 16));
-	private static final VoxelShape NEG_Z = Block.box(3, 2, 0, 13, 9, 2);
-	private static final VoxelShape POS_Z = Block.box(3, 2, 14, 13, 9, 16);
+	// 16 long and 10 wide, so which way a trough runs is plain to see (owner, 2026-12-12).
+	private static final VoxelShape BODY_X = Shapes.or(Block.box(0, 0, 3, 16, 2, 13), // floor
+			Block.box(0, 2, 3, 16, 9, 5), Block.box(0, 2, 11, 16, 9, 13)); // long sides
+	private static final VoxelShape NEG_X = Block.box(0, 2, 5, 2, 9, 11);
+	private static final VoxelShape POS_X = Block.box(14, 2, 5, 16, 9, 11);
+	private static final VoxelShape BODY_Z = Shapes.or(Block.box(3, 0, 0, 13, 2, 16),
+			Block.box(3, 2, 0, 5, 9, 16), Block.box(11, 2, 0, 13, 9, 16));
+	private static final VoxelShape NEG_Z = Block.box(5, 2, 0, 11, 9, 2);
+	private static final VoxelShape POS_Z = Block.box(5, 2, 14, 11, 9, 16);
 	/** Fence height, so animals can't climb onto the trough and out of a pen (owner, 2026-12-12). */
-	private static final VoxelShape COLLISION_X = Block.box(0, 0, 1, 16, 24, 15);
-	private static final VoxelShape COLLISION_Z = Block.box(1, 0, 0, 15, 24, 16);
+	private static final VoxelShape COLLISION_X = Block.box(0, 0, 3, 16, 24, 13);
+	private static final VoxelShape COLLISION_Z = Block.box(3, 0, 0, 13, 24, 16);
 
 	private final Kind kind;
 
 	public FeederBlock(Properties props, Kind kind) {
 		super(props);
 		this.kind = kind;
-		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false));
+		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false).setValue(FRAMED, false));
 	}
 
 	public Kind kind() {
@@ -68,13 +70,13 @@ public class FeederBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(AXIS, NEG, POS);
+		builder.add(AXIS, NEG, POS, FRAMED);
 	}
 
 	/**
-	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind, it continues
-	 * that trough. Like chests, troughs join in **pairs** (owner,
-	 * 2026-12-12: a joined trough shows one combined inventory): a trough that is already joined takes no third.
+	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind, it continues that
+	 * trough (owner, 2026-12-12: end to end only). Sneak to place without joining. Like chests, troughs join in pairs: a
+	 * trough that is already joined takes no third.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
@@ -87,11 +89,12 @@ public class FeederBlock extends BaseEntityBlock {
 			}
 		}
 		BlockState state = defaultBlockState().setValue(AXIS, axis);
+		if (ctx.isSecondaryUseActive()) {
+			return state;
+		}
 		for (Direction d : new Direction[]{negative(axis), negative(axis).getOpposite()}) {
-			BlockPos n = ctx.getClickedPos().relative(d);
-			BlockState other = ctx.getLevel().getBlockState(n);
-			if (other.is(this) && other.getValue(AXIS) == axis && !isJoined(other)
-					) {
+			BlockState other = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(d));
+			if (other.is(this) && other.getValue(AXIS) == axis && !isJoined(other)) {
 				return state.setValue(d == negative(axis) ? NEG : POS, true);
 			}
 		}
@@ -138,9 +141,6 @@ public class FeederBlock extends BaseEntityBlock {
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
 		super.setPlacedBy(level, pos, state, placer, stack);
-		if (!level.isClientSide()) {
-			level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS); // the key (animal sign) to clients
-		}
 	}
 
 	@Override
@@ -169,17 +169,34 @@ public class FeederBlock extends BaseEntityBlock {
 		return state.getValue(AXIS) == Direction.Axis.X ? COLLISION_X : COLLISION_Z;
 	}
 
-	/** Did the click land on the frame (a Filtered Breeder's long side, outside face)? */
-	private boolean onFrame(BlockState state, BlockHitResult hit) {
+	/** A long side's outside face (where a frame goes)? */
+	private static boolean onLongSide(BlockState state, BlockHitResult hit) {
 		Direction face = hit.getDirection();
-		return kind == Kind.FILTERED && face.getAxis().isHorizontal() && face.getAxis() != state.getValue(AXIS);
+		return face.getAxis().isHorizontal() && face.getAxis() != state.getValue(AXIS);
 	}
 
-	/** An item on the frame puts one in (like an item frame), if the frame is empty; anything else opens the trough. */
+	/**
+	 * On a long side: an item frame fits a frame (any trough); an item on an empty frame goes in (one of it, like an
+	 * item frame). Anything else opens the trough.
+	 */
 	@Override
 	protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		if (!onFrame(state, hit) || !(level.getBlockEntity(pos) instanceof FeederBlockEntity be) || !be.filter().isEmpty()) {
+		if (!onLongSide(state, hit) || !(level.getBlockEntity(pos) instanceof FeederBlockEntity be)) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (!state.getValue(FRAMED)) {
+			if (!stack.is(net.minecraft.world.item.Items.ITEM_FRAME)) {
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
+			}
+			if (!level.isClientSide()) {
+				level.setBlock(pos, state.setValue(FRAMED, true), Block.UPDATE_ALL);
+				stack.consume(1, player);
+				level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (!be.filter().isEmpty()) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (!level.isClientSide()) {
@@ -190,21 +207,34 @@ public class FeederBlock extends BaseEntityBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	/**
+	 * Empty hand on a frame: take its item out; on an empty frame, sneak to take the frame off. Elsewhere: open the
+	 * trough (a joined pair as one) and say how feeding is going.
+	 */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (onFrame(state, hit) && level.getBlockEntity(pos) instanceof FeederBlockEntity framed && !framed.filter().isEmpty()) {
-			if (!level.isClientSide()) { // empty hand on a filled frame: take the item back
-				net.minecraft.world.item.ItemStack out = framed.filter();
-				framed.setFilter(net.minecraft.world.item.ItemStack.EMPTY);
-				if (!player.addItem(out)) {
-					Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, out);
+		if (state.getValue(FRAMED) && onLongSide(state, hit) && level.getBlockEntity(pos) instanceof FeederBlockEntity framed) {
+			net.minecraft.world.item.ItemStack out = framed.filter();
+			if (!out.isEmpty() || player.isSecondaryUseActive()) {
+				if (!level.isClientSide()) {
+					if (out.isEmpty()) {
+						out = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ITEM_FRAME);
+						level.setBlock(pos, state.setValue(FRAMED, false), Block.UPDATE_ALL);
+						level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+					} else {
+						framed.setFilter(net.minecraft.world.item.ItemStack.EMPTY);
+						level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+					}
+					if (!player.addItem(out)) {
+						Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, out);
+					}
 				}
-				level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_REMOVE_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+				return InteractionResult.SUCCESS;
 			}
-			return InteractionResult.SUCCESS;
 		}
-		if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof FeederBlockEntity be) {
+		if (level instanceof ServerLevel sl && level.getBlockEntity(pos) instanceof FeederBlockEntity be) {
 			player.openMenu(be.menuProvider()); // a joined pair opens as one 54-slot trough
+			player.sendOverlayMessage(be.status(sl));
 		}
 		return InteractionResult.SUCCESS;
 	}

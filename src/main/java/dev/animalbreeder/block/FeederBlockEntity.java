@@ -216,6 +216,49 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 		}
 	}
 
+	// ---- status (shown when the trough is opened) ----------------------------------------------------------
+
+	/** One line on how feeding is going, per kind of animal nearby that this trough has food for and may feed. */
+	public Component status(ServerLevel level) {
+		FeederBlockEntity first = getBlockState().getValue(FeederBlock.NEG) && partner() != null ? partner() : this;
+		FeederBlockEntity partner = first.partner();
+		net.minecraft.world.Container food = partner == null ? first : new net.minecraft.world.CompoundContainer(first, partner);
+		if (food.isEmpty()) {
+			return Component.translatable("status.animal_breeder.empty");
+		}
+		BlockPos far = partner == null ? first.getBlockPos() : partner.getBlockPos();
+		AABB area = new AABB(first.getBlockPos()).minmax(new AABB(far)).inflate(RANGE, 4, RANGE);
+		boolean nursery = kind() == FeederBlock.Kind.NURSERY;
+		Map<EntityType<?>, int[]> stats = new java.util.LinkedHashMap<>(); // total, ready, resting, young
+		for (Animal a : level.getEntitiesOfClass(Animal.class, area, Animal::isAlive)) {
+			if (!first.allows(a, partner) || foodSlot(a, food) < 0) {
+				continue;
+			}
+			int[] st = stats.computeIfAbsent(a.getType(), t -> new int[4]);
+			st[0]++;
+			if (a.isBaby()) {
+				st[3]++;
+			} else if (readyToBreed(a) || a.isInLove()) {
+				st[1]++;
+			} else {
+				st[2]++;
+			}
+		}
+		if (stats.isEmpty()) {
+			return Component.translatable("status.animal_breeder.none");
+		}
+		net.minecraft.network.chat.MutableComponent line = Component.empty();
+		for (Map.Entry<EntityType<?>, int[]> e : stats.entrySet()) {
+			int[] st = e.getValue();
+			if (!line.getSiblings().isEmpty()) {
+				line.append(" | ");
+			}
+			String key = nursery ? "status.animal_breeder.nursery" : st[0] >= CAP ? "status.animal_breeder.full" : "status.animal_breeder.breeder";
+			line.append(Component.translatable(key, e.getKey().getDescription(), st[0], st[1], st[2], st[3], CAP));
+		}
+		return line;
+	}
+
 	// ---- pairs ----------------------------------------------------------------------------------------------
 
 	/** The other half of a joined trough (both halves pointing at each other), or null. */
@@ -263,13 +306,10 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	}
 
 	/**
-	 * May this trough feed animal {@code a}? Breeder and Nursery: yes. Filtered Breeder: yes if no frame (of a pair)
-	 * holds an item; else if a frame holds that animal's key item, or an item that isn't a key and the animal breeds on.
+	 * May this trough feed animal {@code a}? Yes unless a frame (on either half of a pair) holds an item; then only if
+	 * one holds that animal's key item, or an item that isn't a key and the animal eats.
 	 */
 	private boolean allows(Animal a, FeederBlockEntity partner) {
-		if (kind() != FeederBlock.Kind.FILTERED) {
-			return true;
-		}
 		boolean any = false;
 		for (FeederBlockEntity half : partner == null ? List.of(this) : List.of(this, partner)) {
 			ItemStack f = half.filter;
@@ -288,6 +328,9 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity {
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
+		if (level != null && state.hasProperty(FeederBlock.FRAMED) && state.getValue(FeederBlock.FRAMED)) {
+			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(Items.ITEM_FRAME));
+		}
 		if (level != null && !filter.isEmpty()) {
 			net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, filter);
 			filter = ItemStack.EMPTY;

@@ -90,6 +90,15 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
 Overlaps: wheat (cow, mooshroom, sheep, goat), carrot (pig, rabbit), raw fish (cat, ocelot). Not breedable: mule,
 parrot, polar bear, skeleton / zombie horse, camel husk, happy ghast, villagers (they breed their own way).
 
+## 7b. Revised again 2026-12-12 (owner): frames fit any trough
+
+- No Filtered Breeder block: **right-click a Breeder or Nursery's long side with an item frame** to fit a frame; the
+  frame filters as in 7a. Sneak with an empty hand on an empty frame to take it off.
+- Troughs are **10 px wide, 16 long** so their direction is clear; they join **end to end** (owner: "the end to end is
+  probably ok"). Sneak-place to stop a join.
+- Opening a trough shows a **status line** (nearby / ready / resting / young per animal, or at the limit), because
+  cooldowns and the cap were otherwise invisible.
+
 ## 7a. Revised 2026-12-12 (owner): one Breeder plus a Filtered Breeder (replaces the per-animal Breeders below)
 
 - **Breeder** (standard, universal): attracts any animal it has food for. **No golden apple**: planks in a U with

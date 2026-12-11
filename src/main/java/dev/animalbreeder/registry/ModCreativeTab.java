@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
-/** The "Animal Breeder" creative tab: Breeder, Filtered Breeder, Nursery. */
+/** The "Animal Breeder" creative tab: Breeder, Nursery. */
 public final class ModCreativeTab {
 	private ModCreativeTab() {}
 
@@ -25,7 +25,6 @@ public final class ModCreativeTab {
 				.icon(() -> new ItemStack(ModBlocks.BREEDER_ITEM))
 				.displayItems((params, output) -> {
 					output.accept(ModBlocks.BREEDER_ITEM);
-					output.accept(ModBlocks.FILTERED_BREEDER_ITEM);
 					output.accept(ModBlocks.NURSERY_ITEM);
 				})
 				.build());

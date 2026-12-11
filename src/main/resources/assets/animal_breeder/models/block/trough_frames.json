@@ -1,5 +1,4 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
     "wood": "minecraft:block/spruce_planks",
     "frame": "minecraft:block/birch_planks",
@@ -9,174 +8,14 @@
   "elements": [
     {
       "from": [
-        0,
-        0,
-        1
-      ],
-      "to": [
-        16,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        2,
-        1
-      ],
-      "to": [
-        16,
-        9,
-        3
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        2,
-        13
-      ],
-      "to": [
-        16,
-        9,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        2,
-        3
-      ],
-      "to": [
-        2,
-        9,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        2,
-        3
-      ],
-      "to": [
-        16,
-        9,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
         5,
         2,
-        0.5
+        2.5
       ],
       "to": [
         11,
         8,
-        1
+        3
       ],
       "faces": {
         "north": {
@@ -203,12 +42,12 @@
       "from": [
         4,
         1,
-        0.25
+        2.25
       ],
       "to": [
         12,
         2,
-        1
+        3
       ],
       "faces": {
         "north": {
@@ -235,12 +74,12 @@
       "from": [
         4,
         8,
-        0.25
+        2.25
       ],
       "to": [
         12,
         9,
-        1
+        3
       ],
       "faces": {
         "north": {
@@ -267,12 +106,12 @@
       "from": [
         4,
         2,
-        0.25
+        2.25
       ],
       "to": [
         5,
         8,
-        1
+        3
       ],
       "faces": {
         "north": {
@@ -299,12 +138,12 @@
       "from": [
         11,
         2,
-        0.25
+        2.25
       ],
       "to": [
         12,
         8,
-        1
+        3
       ],
       "faces": {
         "north": {
@@ -331,12 +170,12 @@
       "from": [
         5,
         2,
-        15
+        13
       ],
       "to": [
         11,
         8,
-        15.5
+        13.5
       ],
       "faces": {
         "north": {
@@ -363,12 +202,12 @@
       "from": [
         4,
         1,
-        15
+        13
       ],
       "to": [
         12,
         2,
-        15.75
+        13.75
       ],
       "faces": {
         "north": {
@@ -395,12 +234,12 @@
       "from": [
         4,
         8,
-        15
+        13
       ],
       "to": [
         12,
         9,
-        15.75
+        13.75
       ],
       "faces": {
         "north": {
@@ -427,12 +266,12 @@
       "from": [
         4,
         2,
-        15
+        13
       ],
       "to": [
         5,
         8,
-        15.75
+        13.75
       ],
       "faces": {
         "north": {
@@ -459,12 +298,12 @@
       "from": [
         11,
         2,
-        15
+        13
       ],
       "to": [
         12,
         8,
-        15.75
+        13.75
       ],
       "faces": {
         "north": {

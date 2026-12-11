@@ -2,6 +2,11 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.2.1 (2026-12-12)
+- **Frames fit any trough**: the Filtered Breeder is gone. Right-click a long side of a Breeder or Nursery with an item frame to fit a frame; right-click the frame with an item to filter, with an empty hand to take the item out, and sneak with an empty hand on an empty frame to take the frame off. Breaking a framed trough drops the frame and its item.
+- **Narrower troughs** (10 pixels wide, 16 long), so it's easy to see which way one runs. Troughs still join end to end; sneak to place one without joining.
+- **Feeding status**: opening a trough says how feeding is going for each kind of animal nearby that eats its food (how many are nearby, ready, resting and young, or that the limit of 16 is reached), or that it's empty or no animal nearby eats its food.
+
 ## 0.2.0 (2026-12-12)
 - **One Breeder for every animal**: the Breeder feeds any animal it has food for, and its recipe no longer needs a golden apple (planks in a U with slabs along the bottom).
 - **Filtered Breeder** (a Breeder plus an item frame): it has a frame built into both long sides. Right-click a frame with an item to put one in, and with an empty hand to take it out. An animal's key item (wheat for cows, wool for sheep...) means that animal only; any other item means the animals that breed on it (carrots: pigs and rabbits). An empty frame feeds any animal. A joined pair feeds what either frame allows. Breaking it drops the frame's item.

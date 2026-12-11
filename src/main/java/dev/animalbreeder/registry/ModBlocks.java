@@ -17,15 +17,12 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-/** The Breeder, Filtered Breeder and Nursery: feeders (troughs) that share one block entity. */
+/** The Breeder and the Nursery: feeders (troughs) that share one block entity. Either can have a frame fitted. */
 public final class ModBlocks {
 	private ModBlocks() {}
 
 	public static final Block BREEDER = registerBlock("breeder", p -> new FeederBlock(p, FeederBlock.Kind.BREEDER));
 	public static final Item BREEDER_ITEM = registerItem("breeder", BREEDER);
-
-	public static final Block FILTERED_BREEDER = registerBlock("filtered_breeder", p -> new FeederBlock(p, FeederBlock.Kind.FILTERED));
-	public static final Item FILTERED_BREEDER_ITEM = registerItem("filtered_breeder", FILTERED_BREEDER);
 
 	public static final Block NURSERY = registerBlock("nursery", p -> new FeederBlock(p, FeederBlock.Kind.NURSERY));
 	public static final Item NURSERY_ITEM = registerItem("nursery", NURSERY);
