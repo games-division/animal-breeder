@@ -13,7 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -40,12 +40,12 @@ public final class ModBlocks {
 	public static final Item BABY_GATE_ITEM = registerItem("baby_gate", BABY_GATE);
 
 	private static BlockBehaviour.Properties props() {
-		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion();
+		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(BlockSoundSets.WOOD).noOcclusion();
 	}
 
 	/** Prismarine: stone-like, needs a pickaxe like prismarine. */
 	private static BlockBehaviour.Properties aquaticProps() {
-		return BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion();
+		return BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(1.5f, 6.0f).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops().noOcclusion();
 	}
 
 	private static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory) {

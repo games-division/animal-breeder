@@ -481,7 +481,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 
 	/** Clients get the frames, their items and the fill (to draw them), not the food. */
 	@Override
-	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+	public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
 		net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
 		frames.writeSync(tag);
 		tag.putInt("fill", computeFill());

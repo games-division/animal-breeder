@@ -199,7 +199,7 @@ public class FeederBlock extends BaseEntityBlock implements net.minecraft.world.
 	/** Waterlogged: the water stays in the block, so an underwater trough leaves no air pocket. */
 	@Override
 	protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override
