@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.redstone.Orientation;
@@ -45,26 +45,29 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Adult Gate and Baby Gate (owner, 2026-12-12): a farm gate, one block, that pairs with a matching gate beside it into a
- * double gate, each half hung on its own outer post (like chests pair). It swings open only when an animal it lets through (its age, and its frames' animals if any hold an item) comes
- * near, and shuts behind it; players and every other animal are blocked even while it's open. Fences join its posts.
+ * Adult Gate and Baby Gate (owner, 2026-12-12): a one-block farm gate hung from a post on one side, placed like a door
+ * (facing and hinge side); two side by side with opposite hinges are a pair and open together. It swings open only when an animal it lets through (its age, and its frames' animals if any hold an item) comes
+ * near on its back side, and shuts behind it. One way: animals cross only towards the side it swings to. Players and
+ * every other animal are blocked even while it's open. Fences join its posts.
  * Animals plan routes through it only if they may pass ({@link dev.animalbreeder.mixin.WalkNodeEvaluatorMixin}).
  * <p>
- * State: {@code facing} (the side the gate swings towards), {@code type} (SINGLE, or the LEFT / RIGHT half of a pair:
- * LEFT has its post on the placer's left), {@code open}. Built on the fence gate so fences connect to it.
+ * State: {@code facing} (the side the gate swings towards, and the only way animals cross), {@code hinge}, {@code open}. Built on the fence gate so fences connect to it.
  */
 public class GateBlock extends FenceGateBlock implements EntityBlock {
 	public enum Kind { ADULT, BABY }
 
-	/** SINGLE: a lone gate; LEFT / RIGHT: the two halves of a pair (LEFT's partner is to the placer's right). */
-	public static final EnumProperty<ChestType> TYPE = BlockStateProperties.CHEST_TYPE;
+	/**
+	 * Which side the gate hangs from, as on a door: LEFT has its post on the left as you look the way it opens, RIGHT on
+	 * the right. A LEFT gate with a RIGHT gate on its right, facing the same way, is a pair: they open together.
+	 */
+	public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
 
 	private final Kind kind;
 
 	public GateBlock(Properties props, Kind kind) {
 		super(kind == Kind.ADULT ? WoodType.SPRUCE : WoodType.BIRCH, props);
 		this.kind = kind;
-		registerDefaultState(defaultBlockState().setValue(TYPE, ChestType.SINGLE));
+		registerDefaultState(defaultBlockState().setValue(HINGE, DoorHingeSide.LEFT));
 	}
 
 	public Kind kind() {
@@ -74,19 +77,42 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(TYPE);
+		builder.add(HINGE);
 	}
 
 	// ---- who passes ----------------------------------------------------------------------------------------
 
-	/** May this entity pass the gate at {@code pos}? Animals of its age that the frames of either half allow. */
+	/** Animals part-way through a gate, so they can finish crossing once past its middle. */
+	private record Crossing(BlockPos pos, long until) {}
+
+	private static final java.util.Map<Entity, Crossing> CROSSING = new java.util.WeakHashMap<>();
+
+	/**
+	 * May this entity pass the gate at {@code pos}? Animals of its age that the frames of either half allow, and only one
+	 * way (owner, 2026-12-12): from behind the gate towards the side it swings to ({@code facing}). An animal behind the
+	 * gate's middle may go; one that has started across may finish; one in front is turned back.
+	 */
 	public boolean allows(BlockGetter level, BlockPos pos, Entity entity) {
 		if (!(entity instanceof Animal a) || a.isBaby() != (kind == Kind.BABY)) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
+		if (state.getBlock() != this) {
+			return false;
+		}
+		Direction f = state.getValue(FACING);
+		double ahead = (a.getX() - (pos.getX() + 0.5)) * f.getStepX() + (a.getZ() - (pos.getZ() + 0.5)) * f.getStepZ();
+		long now = a.level().getGameTime();
+		if (ahead >= 0) {
+			Crossing c = CROSSING.get(a);
+			if (c == null || now > c.until || c.pos.distManhattan(pos) > 1) {
+				return false; // in front of the gate: this is the wrong way
+			}
+		} else if (ahead > -1.5) {
+			CROSSING.put(a, new Crossing(pos.immutable(), now + 40)); // about to cross: may finish
+		}
 		boolean filtering = false;
-		for (BlockPos p : state.getBlock() == this && isPaired(state) ? new BlockPos[]{pos, partnerPos(pos, state)} : new BlockPos[]{pos}) {
+		for (BlockPos p : isPaired(level, pos, state) ? new BlockPos[]{pos, partnerPos(pos, state)} : new BlockPos[]{pos}) {
 			if (level.getBlockEntity(p) instanceof GateBlockEntity be) {
 				if (be.frames().anyAllows(a)) {
 					return true;
@@ -97,72 +123,49 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 		return !filtering;
 	}
 
-	public static boolean isPaired(BlockState state) {
-		return state.getValue(TYPE) != ChestType.SINGLE;
-	}
-
-	/** The other half's position: to the placer's right of a LEFT half, to the left of a RIGHT half (SINGLE: right). */
+	/** Where a partner would stand: on the right of a LEFT gate, on the left of a RIGHT one (looking the way it opens). */
 	public static BlockPos partnerPos(BlockPos pos, BlockState state) {
 		Direction f = state.getValue(FACING);
-		return pos.relative(state.getValue(TYPE) == ChestType.RIGHT ? f.getCounterClockWise() : f.getClockWise());
+		return pos.relative(state.getValue(HINGE) == DoorHingeSide.LEFT ? f.getClockWise() : f.getCounterClockWise());
 	}
 
-	// ---- placing and pairing (owner, 2026-12-12: single blocks that pair up, like chests) ---------------------
+	/** Is there a matching gate (same kind, same facing, the other hinge) where this one's partner would stand? */
+	public static boolean isPaired(BlockGetter level, BlockPos pos, BlockState state) {
+		BlockState other = level.getBlockState(partnerPos(pos, state));
+		return other.getBlock() == state.getBlock() && other.getValue(FACING) == state.getValue(FACING)
+				&& other.getValue(HINGE) != state.getValue(HINGE);
+	}
+
+	// ---- placing (owner, 2026-12-12: single blocks placed like doors; two side by side open together) -----------
 
 	/**
-	 * A single gate facing the way the player looks. Placed beside a lone gate of the same kind facing the same way, the
-	 * two pair into a double gate (sneak to place without pairing).
+	 * Opens the way the player looks. The hinge goes on the side of the block that was clicked, unless a gate already
+	 * stands beside it facing the same way: then it takes the other hinge so the two meet in the middle as a pair.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		Direction facing = ctx.getHorizontalDirection();
-		BlockState state = defaultBlockState().setValue(FACING, facing).setValue(TYPE, ChestType.SINGLE)
-				.setValue(OPEN, false).setValue(POWERED, false).setValue(IN_WALL, false);
-		if (ctx.isSecondaryUseActive()) {
-			return state;
-		}
 		BlockPos pos = ctx.getClickedPos();
-		if (lonePartner(ctx.getLevel().getBlockState(pos.relative(facing.getClockWise())), facing)) {
-			return state.setValue(TYPE, ChestType.LEFT); // the lone gate on our right becomes RIGHT (updateShape)
+		Direction left = facing.getCounterClockWise(), right = facing.getClockWise();
+		DoorHingeSide hinge;
+		BlockState onLeft = ctx.getLevel().getBlockState(pos.relative(left)), onRight = ctx.getLevel().getBlockState(pos.relative(right));
+		if (onLeft.is(this) && onLeft.getValue(FACING) == facing && onLeft.getValue(HINGE) == DoorHingeSide.LEFT) {
+			hinge = DoorHingeSide.RIGHT; // meets the left-hung gate beside us
+		} else if (onRight.is(this) && onRight.getValue(FACING) == facing && onRight.getValue(HINGE) == DoorHingeSide.RIGHT) {
+			hinge = DoorHingeSide.LEFT;
+		} else {
+			net.minecraft.world.phys.Vec3 hit = ctx.getClickLocation();
+			double across = (hit.x - (pos.getX() + 0.5)) * right.getStepX() + (hit.z - (pos.getZ() + 0.5)) * right.getStepZ();
+			hinge = across > 0 ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT;
 		}
-		if (lonePartner(ctx.getLevel().getBlockState(pos.relative(facing.getCounterClockWise())), facing)) {
-			return state.setValue(TYPE, ChestType.RIGHT);
-		}
-		return state;
+		return defaultBlockState().setValue(FACING, facing).setValue(HINGE, hinge)
+				.setValue(OPEN, false).setValue(POWERED, false).setValue(IN_WALL, false);
 	}
 
-	private boolean lonePartner(BlockState other, Direction facing) {
-		return other.is(this) && other.getValue(FACING) == facing && other.getValue(TYPE) == ChestType.SINGLE;
-	}
-
-	/** Does {@code other}, on side {@code dir} of a gate in {@code state}, pair with it (pointing back at it)? */
-	private boolean pointsBack(BlockState state, Direction dir, BlockState other) {
-		if (!other.is(this) || other.getValue(FACING) != state.getValue(FACING)) {
-			return false;
-		}
-		Direction f = state.getValue(FACING);
-		ChestType want = dir == f.getClockWise() ? ChestType.RIGHT : dir == f.getCounterClockWise() ? ChestType.LEFT : null;
-		return want != null && other.getValue(TYPE) == want;
-	}
-
-	/** Pairs hold while both halves point at each other; a lone gate pairs with a new neighbour that points at it. */
+	/** Never "in a wall", never powered; a gate whose partner goes shuts. */
 	@Override
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction dir,
 			BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-		Direction f = state.getValue(FACING);
-		if (dir != f.getClockWise() && dir != f.getCounterClockWise()) {
-			return state;
-		}
-		boolean back = pointsBack(state, dir, neighborState);
-		if (isPaired(state)) {
-			if (!partnerPos(pos, state).equals(neighborPos)) {
-				return state; // not our partner's side
-			}
-			return back ? state : state.setValue(TYPE, ChestType.SINGLE).setValue(OPEN, false);
-		}
-		if (back) {
-			return state.setValue(TYPE, dir == f.getClockWise() ? ChestType.LEFT : ChestType.RIGHT).setValue(OPEN, neighborState.getValue(OPEN));
-		}
 		return state;
 	}
 
@@ -172,7 +175,6 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	private static final Map<Direction, VoxelShape> CLOSED_OUTLINE = new EnumMap<>(Direction.class);
 	private static final Map<Direction, VoxelShape> POST_LEFT = new EnumMap<>(Direction.class);
 	private static final Map<Direction, VoxelShape> POST_RIGHT = new EnumMap<>(Direction.class);
-	private static final Map<Direction, VoxelShape> POSTS_SINGLE = new EnumMap<>(Direction.class);
 
 	/** A box given for facing south (gate along X, swinging towards +Z), turned to {@code facing}. */
 	private static VoxelShape box(Direction facing, double x0, double y0, double z0, double x1, double y1, double z1) {
@@ -190,12 +192,11 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 			CLOSED_OUTLINE.put(f, box(f, 0, 0, 7, 16, 16, 9));
 			POST_LEFT.put(f, box(f, 14, 0, 6, 16, 16, 10)); // LEFT half: post on its east side when facing south
 			POST_RIGHT.put(f, box(f, 0, 0, 6, 2, 16, 10));
-			POSTS_SINGLE.put(f, Shapes.or(POST_LEFT.get(f), POST_RIGHT.get(f)));
 		}
 	}
 
 	private static VoxelShape post(BlockState state) {
-		return (switch (state.getValue(TYPE)) { case LEFT -> POST_LEFT; case RIGHT -> POST_RIGHT; default -> POSTS_SINGLE; }).get(state.getValue(FACING));
+		return (state.getValue(HINGE) == DoorHingeSide.LEFT ? POST_LEFT : POST_RIGHT).get(state.getValue(FACING));
 	}
 
 	@Override
@@ -256,7 +257,7 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 		level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_ALL);
 		BlockPos other = partnerPos(pos, state);
 		BlockState os = level.getBlockState(other);
-		if (isPaired(state) && os.is(state.getBlock())) {
+		if (isPaired(level, pos, state)) {
 			level.setBlock(other, os.setValue(OPEN, open), Block.UPDATE_ALL);
 		}
 		level.playSound(null, pos, open ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 1.0f,
@@ -270,7 +271,7 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return level.isClientSide() || state.getValue(TYPE) == ChestType.RIGHT ? null // a pair is run by its LEFT half
+		return level.isClientSide() ? null
 				: type == ModBlockEntities.GATE ? (l, p, s, be) -> ((GateBlockEntity) be).serverTick((ServerLevel) l, p, s) : null;
 	}
 }

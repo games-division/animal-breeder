@@ -44,6 +44,9 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 
 ## 4a. Double farm gates (owner, 2026-12-12; built in 0.3.0)
 
+- **Placed like doors, one way** (owner, 2026-12-12, 0.5.1; replaces the chest-style pairing below): facing = the way
+  the player looks = the way it opens = the only way animals cross. Hinge on the clicked side, or opposite a gate
+  already beside it (same facing) so they meet; two side by side with opposite hinges open together.
 - **Single blocks that pair** (owner, 2026-12-12, 0.5.0; was one item placing two blocks): a lone gate is a one-wide
   gate; a matching gate placed beside it (same kind, same facing) pairs into the double gate, each half hung on its own
   outer post, "French door style". Sneak-place to stop pairing. Recipes make 2.

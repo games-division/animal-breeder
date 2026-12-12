@@ -45,13 +45,18 @@ public class GateBlockEntity extends BlockEntity implements Frames.Holder {
 
 	private int timer;
 
-	/** LEFT half only: open the gate while an animal it lets through is near, shut it when none is. */
+	/** Open the gate (a pair together) while an animal it lets through is near, shut it when none is. */
 	void serverTick(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
 		if (++timer % 5 != 0 || !(state.getBlock() instanceof GateBlock gate)) {
 			return;
 		}
-		net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(pos).minmax(new net.minecraft.world.phys.AABB(GateBlock.partnerPos(pos, state)))
-				.inflate(1.5, 0.5, 1.5);
+		boolean paired = GateBlock.isPaired(level, pos, state);
+		if (paired && state.getValue(GateBlock.HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT) {
+			return; // a pair is run by its left-hung gate
+		}
+		net.minecraft.world.phys.AABB near = paired
+				? new net.minecraft.world.phys.AABB(pos).minmax(new net.minecraft.world.phys.AABB(GateBlock.partnerPos(pos, state))).inflate(1.5, 0.5, 1.5)
+				: new net.minecraft.world.phys.AABB(pos).inflate(1.5, 0.5, 1.5);
 		boolean anyone = !level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, near, a -> a.isAlive() && gate.allows(level, pos, a)).isEmpty();
 		GateBlock.setOpen(level, pos, state, anyone);
 	}

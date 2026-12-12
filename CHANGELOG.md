@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.5.1 (2026-12-12)
+- **Gates are placed like doors and work one way**: a gate opens the way you face when you place it, and its hinge post goes on the side of the block you click. Animals only cross the way it opens, so grown animals can't wander back through an Adult Gate and young ones can't go back through a Baby Gate. Place one beside a gate facing the same way and it takes the other hinge so the two meet in the middle; two side by side like that open together. A single gate works on its own.
+
 ## 0.5.0 (2026-12-12)
 - **Gates are single blocks that pair up**: an Adult or Baby Gate is one block and works on its own as a one-wide gate. Place a second matching gate beside it, facing the same way, and the two join into the double farm gate (like chests); sneak to place one without joining. Breaking one half leaves the other as a single gate. A recipe now makes two gates. Gates placed before 0.5.0 come back as single gates.
 
