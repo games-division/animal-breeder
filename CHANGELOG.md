@@ -2,6 +2,10 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.7.3 (2026-12-12)
+- **Hitting a frame knocks the frame, not the block**: left-clicking a frame on a trough, gate or lure takes its item out (then the frame on the next hit), like a vanilla item frame, instead of breaking the whole block. Nothing drops in creative.
+- **Redstone boost for lures**: a lit redstone torch on top of a lure's head doubles the reach of every frame (16 blocks each, up to 64). Power the block under the torch to put it out and switch the boost off.
+
 ## 0.7.2 (2026-12-12)
 - **No sneaking needed on lures**: click a lure with a lure post to stack it (the click used to be taken by the status message), and right-click the head with an item frame to fit a frame. Sneaking still works too.
 

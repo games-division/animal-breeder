@@ -36,6 +36,14 @@ public final class AnimalBreeder implements ModInitializer {
 			}
 			return dev.animalbreeder.block.Frames.fit(level, hit.getBlockPos(), player, stack, hit.getDirection());
 		});
+		// Hitting a frame on a trough, gate or lure knocks the frame, not the block (owner, 2026-12-12).
+		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+			if (player.isSpectator()) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			net.minecraft.world.InteractionResult r = dev.animalbreeder.block.Frames.hit(level, pos, player, direction);
+			return r != null ? r : net.minecraft.world.InteractionResult.PASS;
+		});
 		// Goal-driven animals get the "walk to the trough" goal (each once: the weak set remembers who has it).
 		java.util.Set<net.minecraft.world.entity.Entity> withGoal = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {

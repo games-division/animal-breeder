@@ -17,5 +17,6 @@
   "status.animal_breeder.lure_young": "young",
   "status.animal_breeder.lure_no_frames": "Lure (calls %s animals): no frames with items yet",
   "status.animal_breeder.lure_calls": "Lure calls %s animals:",
-  "status.animal_breeder.lure_group": "[%s: %s blocks]"
+  "status.animal_breeder.lure_group": "[%s: %s blocks]",
+  "status.animal_breeder.lure_calls_boosted": "Lure (redstone boost, double reach) calls %s animals:"
 }

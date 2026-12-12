@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 	public static final int RANGE_PER_FRAME = 8; // half a chunk each way: one frame covers a chunk (owner)
 	public static final int MAX_RANGE = 32; // four frames: the strongest lure (owner)
+	/** A lit redstone torch on the head doubles every frame's reach (owner, 2026-12-12). */
+	public static final int BOOST = 2;
 	public static final int MAX_HEIGHT = 4;
 	public static final int PERIOD = 600; // 30 s between calls
 	private static final int ARRIVED = 3;
@@ -120,6 +122,16 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 		return g;
 	}
 
+	/** A lit redstone torch standing on the head (the stack's top block). */
+	private boolean boosted(List<LureBlockEntity> stack) {
+		BlockState above = level.getBlockState(stack.get(stack.size() - 1).worldPosition.above());
+		return above.is(net.minecraft.world.level.block.Blocks.REDSTONE_TORCH) && above.getValue(net.minecraft.world.level.block.RedstoneTorchBlock.LIT);
+	}
+
+	private int range(List<LureBlockEntity> stack, int frames) {
+		return Math.min(MAX_RANGE, RANGE_PER_FRAME * frames) * (boosted(stack) ? BOOST : 1);
+	}
+
 	// ---- calling -------------------------------------------------------------------------------------------
 
 	void serverTick(ServerLevel level, BlockPos pos) {
@@ -136,7 +148,7 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 			if (!g.isEmpty()) {
 				List<Item> items = new ArrayList<>(g.keySet());
 				Item item = items.get(Math.floorMod(turn++, items.size()));
-				callFurthest(level, pos, now, new ItemStack(item), Math.min(MAX_RANGE, RANGE_PER_FRAME * g.get(item)), stack.size() >= 2);
+				callFurthest(level, pos, now, new ItemStack(item), range(stack, g.get(item)), stack.size() >= 2);
 			}
 			nextCall = now + PERIOD;
 		}
@@ -197,10 +209,11 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 		if (g.isEmpty()) {
 			return Component.translatable("status.animal_breeder.lure_no_frames", age);
 		}
-		net.minecraft.network.chat.MutableComponent line = Component.translatable("status.animal_breeder.lure_calls", age);
+		net.minecraft.network.chat.MutableComponent line = Component.translatable(boosted(stack) ? "status.animal_breeder.lure_calls_boosted"
+				: "status.animal_breeder.lure_calls", age);
 		for (Map.Entry<Item, Integer> e : g.entrySet()) {
 			line.append(" ").append(Component.translatable("status.animal_breeder.lure_group", new ItemStack(e.getKey()).getHoverName(),
-					Math.min(MAX_RANGE, RANGE_PER_FRAME * e.getValue())));
+					range(stack, e.getValue())));
 		}
 		if (called != null && level.getEntity(called) instanceof net.minecraft.world.entity.Mob a) {
 			line.append(" ").append(Component.translatable("status.animal_breeder.lure_calling", a.getType().getDescription(),

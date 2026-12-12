@@ -182,6 +182,34 @@ public final class Frames {
 	}
 
 	/**
+	 * Hitting a frame (left-click) knocks it like a vanilla item frame instead of breaking the block: the item comes out
+	 * first, then the frame. In creative nothing drops. Null if there's no frame on that face.
+	 */
+	public static InteractionResult hit(Level level, BlockPos pos, Player player, Direction face) {
+		if (!(level.getBlockEntity(pos) instanceof Holder h) || !h.frames().has(face)) {
+			return null;
+		}
+		if (!level.isClientSide()) {
+			ItemStack item = h.frames().item(face);
+			ItemStack drop;
+			if (!item.isEmpty()) {
+				h.frames().setItem(face, ItemStack.EMPTY);
+				drop = item;
+				level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0f, 1.0f);
+			} else {
+				h.frames().set(face, false);
+				drop = new ItemStack(Items.ITEM_FRAME);
+				level.playSound(null, pos, SoundEvents.ITEM_FRAME_BREAK, SoundSource.BLOCKS, 1.0f, 1.0f);
+			}
+			h.framesChanged();
+			if (!player.isCreative()) {
+				Containers.dropItemStack(level, pos.getX() + 0.5 + face.getStepX() * 0.6, pos.getY() + 0.5, pos.getZ() + 0.5 + face.getStepZ() * 0.6, drop);
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/**
 	 * Empty hand on a frame: take its item out; on an empty frame, sneak to take the frame off. Null if the click isn't
 	 * one of those.
 	 */
