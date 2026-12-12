@@ -51,16 +51,13 @@ public final class LureRenderer implements BlockEntityRenderer<LureBlockEntity, 
 		}
 	}
 
-	/**
-	 * Frames hang under the collar (its underside is 13 px up), 4.25 px out from the post's centre: clear of the post and of
-	 * the frames on the neighbouring sides (each frame is 8 px wide).
-	 */
+	/** Frames hang flat on the head's four sides (the head is 8 px wide and 8 high, 8..16 px up). */
 	@Override
 	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
 		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
 			int i = d.get2DDataValue();
 			if (s.framed[i]) {
-				FrameRender.submit(pose, collector, s.lightCoords, d, 4.25F / 16F, 5F, s.items[i]);
+				FrameRender.submit(pose, collector, s.lightCoords, d, 4F / 16F, 8F, s.items[i]);
 			}
 		}
 	}

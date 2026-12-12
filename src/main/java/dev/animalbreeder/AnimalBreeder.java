@@ -42,6 +42,8 @@ public final class AnimalBreeder implements ModInitializer {
 			if (entity instanceof net.minecraft.world.entity.animal.Animal a && withGoal.add(a)) {
 				((dev.animalbreeder.mixin.MobAccessor) a).animalBreeder$goals().addGoal(a instanceof net.minecraft.world.entity.TamableAnimal ? dev.animalbreeder.ai.FeedGoal.PET_PRIORITY : dev.animalbreeder.ai.FeedGoal.PRIORITY,
 						new dev.animalbreeder.ai.FeedGoal(a));
+			} else if (entity instanceof net.minecraft.world.entity.monster.Monster m && dev.animalbreeder.LureTargets.isLurable(m) && withGoal.add(m)) {
+				((dev.animalbreeder.mixin.MobAccessor) m).animalBreeder$goals().addGoal(dev.animalbreeder.ai.FeedGoal.MONSTER_PRIORITY, new dev.animalbreeder.ai.FeedGoal(m));
 			}
 		});
 		LOGGER.info("Animal Breeder loaded");

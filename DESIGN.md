@@ -86,6 +86,13 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   picks the animals and adds **8 blocks** of reach each way (a chunk across), **max 32** (four frames). Items group:
   wheat x2 = cows within 16; potato x1 = pigs within 8. Groups take turns, one call per 30 s.
 
+- **Head block** (owner, 2026-12-12; 0.7.0): the top of the stack is a block just big enough (8 px) for frames to hang
+  flat on its four sides without overhanging; frames only on the head; stacking moves the head (and frames) up.
+- **Hostile mobs** (owner, 2026-12-12; 0.7.0), by what they drop, for mob farms and traps: gunpowder creeper; rotten
+  flesh zombie (husk, drowned, zombie villager); arrow / bone skeleton (stray, bogged); string spider; ender pearl
+  enderman; blaze rod; magma cream; phantom membrane. Animal key items win (slime ball = frog, spider eye = armadillo).
+  A mob with a target ignores the lure.
+
 ## 5. Decided 2026-12-12 (owner)
 
 - **Breeder recipe:** a half barrel, shaped like a boat (planks in a U) with **slabs along the bottom row** and a

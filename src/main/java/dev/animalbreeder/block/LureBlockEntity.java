@@ -65,7 +65,20 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 
 	@Override
 	public boolean canFrame(BlockState state, Direction face) {
-		return face.getAxis().isHorizontal();
+		return face.getAxis().isHorizontal() && state.getValue(LureBlock.TOP); // frames hang on the head (the top block)
+	}
+
+	/** A post stacked on top takes over as the head: the frames move up to it. */
+	void takeFramesFrom(LureBlockEntity below) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			if (below.frames.has(d)) {
+				frames.set(d, true);
+				frames.setItem(d, below.frames.item(d));
+				below.frames.set(d, false);
+			}
+		}
+		below.framesChanged();
+		framesChanged();
 	}
 
 	@Override
@@ -130,7 +143,7 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 	}
 
 	private boolean keepCalling(ServerLevel level, BlockPos pos, long now) {
-		if (!(level.getEntity(called) instanceof Animal a) || !a.isAlive()) {
+		if (!(level.getEntity(called) instanceof net.minecraft.world.entity.Mob a) || !a.isAlive()) {
 			return false;
 		}
 		double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(pos)));
@@ -151,10 +164,11 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 
 	private void callFurthest(ServerLevel level, BlockPos pos, long now, ItemStack item, int range, boolean adults) {
 		givenUp.values().removeIf(until -> until < now);
-		Animal best = null;
+		net.minecraft.world.entity.Mob best = null;
 		double bestD = ARRIVED * 2;
-		for (Animal a : level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(range, 8, range), Animal::isAlive)) {
-			if (a.isBaby() == adults || givenUp.containsKey(a.getUUID()) || !Frames.matches(a, item) || a.isPassenger() || a.isVehicle()
+		for (net.minecraft.world.entity.Mob a : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(pos).inflate(range, 8, range),
+				net.minecraft.world.entity.Mob::isAlive)) {
+			if (a.isBaby() == adults || givenUp.containsKey(a.getUUID()) || !dev.animalbreeder.LureTargets.matches(a, item) || a.isPassenger() || a.isVehicle()
 					|| (a instanceof Leashable l && l.isLeashed()) || (a instanceof TamableAnimal t && t.isOrderedToSit())) {
 				continue;
 			}
@@ -184,7 +198,7 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 			line.append(" ").append(Component.translatable("status.animal_breeder.lure_group", new ItemStack(e.getKey()).getHoverName(),
 					Math.min(MAX_RANGE, RANGE_PER_FRAME * e.getValue())));
 		}
-		if (called != null && level.getEntity(called) instanceof Animal a) {
+		if (called != null && level.getEntity(called) instanceof net.minecraft.world.entity.Mob a) {
 			line.append(" ").append(Component.translatable("status.animal_breeder.lure_calling", a.getType().getDescription(),
 					(int) Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(worldPosition)))));
 		}

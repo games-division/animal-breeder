@@ -31,19 +31,20 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Lure (owner, 2026-12-12): a post that stacks like a fence post; the top block wears a cap. One block high it calls young
- * animals, two (or more) high it calls grown ones. Frames fit on every side of every block (sneak + right-click with an
- * item frame); each frame holding an item says which animals to call and adds 8 blocks of range for them (a chunk
- * across), up to 32 blocks with four frames. The bottom block does the calling.
+ * Lure (owner, 2026-12-12): a post that stacks like a fence post, with a head block on top. One block high it calls young
+ * animals, two (or more) high it calls grown ones. Frames hang on the head's four sides (sneak + right-click with an item
+ * frame); each frame holding an item says what to call and adds 8 blocks of range for it (a chunk across), up to 32
+ * blocks with four frames. Animals by key item or food; hostile mobs by what they drop (see LureTargets). The bottom
+ * block does the calling.
  */
 public class LureBlock extends BaseEntityBlock {
 	/** Nothing lure-like above: this block wears the cap. */
 	public static final BooleanProperty TOP = BooleanProperty.create("top");
 
-	// Each block has a wide collar near its top that its frames hang from, pushed out clear of the post and of each other;
-	// the top block's collar is a bigger overhanging cap (owner, 2026-12-12).
-	private static final VoxelShape POST = Shapes.or(Block.box(6, 0, 6, 10, 16, 10), Block.box(2, 13, 2, 14, 15, 14));
-	private static final VoxelShape POST_TOP = Shapes.or(Block.box(6, 0, 6, 10, 13, 10), Block.box(1, 13, 1, 15, 15, 15), Block.box(4, 15, 4, 12, 16, 12));
+	// The top block carries the head: a block just wide enough (8 px) for a frame to hang flat on each side without
+	// overhanging (owner, 2026-12-12). Stack more posts and the head moves up to the new top.
+	private static final VoxelShape POST = Block.box(6, 0, 6, 10, 16, 10);
+	private static final VoxelShape POST_TOP = Shapes.or(Block.box(6, 0, 6, 10, 8, 10), Block.box(4, 8, 4, 12, 16, 12));
 
 	public LureBlock(Properties props) {
 		super(props);
@@ -64,6 +65,15 @@ public class LureBlock extends BaseEntityBlock {
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction dir,
 			BlockPos neighborPos, BlockState neighborState, RandomSource random) {
 		return dir == Direction.UP ? state.setValue(TOP, !neighborState.is(this)) : state;
+	}
+
+	/** Stacked onto a lure: take over its head's frames. */
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (!level.isClientSide() && level.getBlockEntity(pos.below()) instanceof LureBlockEntity below && level.getBlockEntity(pos) instanceof LureBlockEntity be) {
+			be.takeFramesFrom(below);
+		}
 	}
 
 	@Override

@@ -1,7 +1,7 @@
 {
   "textures": {
     "post": "minecraft:block/spruce_log",
-    "cap": "minecraft:block/spruce_planks",
+    "head": "minecraft:block/spruce_planks",
     "particle": "minecraft:block/spruce_planks"
   },
   "elements": [
@@ -34,38 +34,6 @@
         },
         "down": {
           "texture": "#post"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        13,
-        2
-      ],
-      "to": [
-        14,
-        15,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cap"
-        },
-        "south": {
-          "texture": "#cap"
-        },
-        "east": {
-          "texture": "#cap"
-        },
-        "west": {
-          "texture": "#cap"
-        },
-        "up": {
-          "texture": "#cap"
-        },
-        "down": {
-          "texture": "#cap"
         }
       }
     }

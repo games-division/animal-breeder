@@ -2,6 +2,10 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.7.0 (2026-12-12)
+- **Lure head**: the top of a lure is now a small block just wide enough for a frame to hang flat on each side; frames go only on the head. Stack another post on top and the head moves up, taking its frames with it. (Replaces 0.6.2's collar and cap.)
+- **Lures call hostile mobs too**, by what they drop: gunpowder (creepers), rotten flesh (zombies, husks, drowned, zombie villagers), arrows or bones (skeletons, strays, bogged), string (spiders, cave spiders), ender pearls (endermen), blaze rods (blazes), magma cream (magma cubes), phantom membranes (phantoms). A mob that has a target (a player it's after) ignores the lure. They can't pass Animal Breeder gates.
+
 ## 0.6.2 (2026-12-12)
 - **Lure frames hang properly**: every lure block now has a wide collar near its top (the top block a bigger cap), and its frames hang beneath it, standing out from the post, so frames on neighbouring sides no longer overlap.
 

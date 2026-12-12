@@ -246,7 +246,7 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 	 * Walk the animal to the trough: goal-driven animals through {@link dev.animalbreeder.ai.FeedGoal} (so following a
 	 * parent or wandering can't pull them away), brain-driven ones (goats...) through a walk target.
 	 */
-	public static void steer(Animal a, BlockPos pos) {
+	public static void steer(net.minecraft.world.entity.Mob a, BlockPos pos) {
 		dev.animalbreeder.ai.FeedGoal.want(a, pos, 50);
 		if (a.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
 			a.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 1.0f, 1));
