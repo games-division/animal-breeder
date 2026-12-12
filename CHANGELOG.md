@@ -2,6 +2,10 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.4.1 (2026-12-12)
+- **Fixed the gates having no model** (no icon in the inventory, the missing-texture block in the world): their model files were malformed.
+- **Troughs are placed across your view**, so you see a new trough's long side rather than its end. Placing one against the end of another still continues that trough.
+
 ## 0.4.0 (2026-12-12)
 - **Aquatic Breeder and Aquatic Nursery**: prismarine troughs with a dark prismarine lattice over the top, made for underwater animals (axolotls, nautiluses, and turtles and frogs at the water's edge). Recipes: prismarine shards in a U over prismarine slabs, with a sea pickle or kelp (Aquatic Breeder) or a milk bucket (Aquatic Nursery) in the centre. Mined with a pickaxe.
 - **Every trough can be waterlogged**: placed in water it keeps the water in its block, so there's no air pocket. Tested: axolotls and nautiluses bred at an Aquatic Breeder on the bottom of a pool.

@@ -105,13 +105,14 @@ public class FeederBlock extends BaseEntityBlock implements net.minecraft.world.
 	}
 
 	/**
-	 * Lengthwise along the player's facing; placed against the end of a lone trough of the same kind, it continues that
+	 * Across the player's facing (long side towards them); placed against the end of a lone trough of the same kind, it continues that
 	 * trough (owner, 2026-12-12: end to end only). Sneak to place without joining. Like chests, troughs join in pairs: a
 	 * trough that is already joined takes no third.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		Direction.Axis axis = ctx.getHorizontalDirection().getAxis();
+		// Across the player's view, so a new trough shows its long side (owner, 2026-12-12: not end on).
+		Direction.Axis axis = ctx.getHorizontalDirection().getClockWise().getAxis();
 		Direction face = ctx.getClickedFace();
 		if (face.getAxis().isHorizontal()) {
 			BlockState against = ctx.getLevel().getBlockState(ctx.getClickedPos().relative(face.getOpposite()));
