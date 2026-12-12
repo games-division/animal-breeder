@@ -25,5 +25,6 @@
   },
   "mixins": [
     "animal_breeder.mixins.json"
-  ]
+  ],
+  "icon": "assets/animal_breeder/icon.png"
 }
