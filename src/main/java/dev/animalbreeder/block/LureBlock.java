@@ -91,7 +91,16 @@ public class LureBlock extends BaseEntityBlock {
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hit) {
 		InteractionResult r = Frames.useItem(level, pos, player, stack, hit.getDirection());
-		return r != null ? r : InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (r != null) {
+			return r; // an item into an empty frame
+		}
+		// No storage to open, so no sneaking needed (owner, 2026-12-12): an item frame fits a frame on the head...
+		if (stack.is(net.minecraft.world.item.Items.ITEM_FRAME) && hit.getDirection().getAxis().isHorizontal()
+				&& level.getBlockEntity(pos) instanceof LureBlockEntity be && be.canFrame(state, hit.getDirection()) && !be.frames().has(hit.getDirection())) {
+			return Frames.fit(level, pos, player, stack, hit.getDirection());
+		}
+		// ...and anything else is used as normal: a lure post clicked onto the top stacks it.
+		return stack.isEmpty() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
 	}
 
 	/** Frames first; otherwise say what the lure is doing. */

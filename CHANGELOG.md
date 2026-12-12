@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.7.2 (2026-12-12)
+- **No sneaking needed on lures**: click a lure with a lure post to stack it (the click used to be taken by the status message), and right-click the head with an item frame to fit a frame. Sneaking still works too.
+
 ## 0.7.1 (2026-12-12)
 - **A mob that reaches a lure is let go** at once and can wander off. It can be called again later like any other, but since the lure always calls the furthest, it won't be picked while others further away are in range.
 
