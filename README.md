@@ -17,7 +17,7 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 | **Adult Gate** | A farm gate that only grown animals can pass, one way only. | Two matching fence gates and an iron ingot make **two**. |
 | **Baby Gate** | A flap in a run that only young animals can push through, one way only. | Two matching fence gates, an iron ingot and a milk bucket make **two**. |
 
-All recipes appear in the recipe book once you have one of their ingredients.
+All recipes appear in the recipe book once you have one of their ingredients. Pictures of each recipe are in [Recipes](#recipes) at the end.
 
 ---
 
@@ -130,6 +130,21 @@ A self-sorting farm:
 4. An **Adult Gate** out of the nursery, facing out: once grown, they leave, and can't come back in.
 
 Add **Lures** (a separate mod) to call animals from further away, for example to draw grown animals back from a field into the breeding pen.
+
+---
+
+## Recipes
+
+| Result | Recipe | Picture |
+|---|---|---|
+| **Breeding Trough** | Planks down both sides (two each), a row of wooden slabs along the bottom, the middle empty. Any wood. | ![Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/breeder.png) |
+| **Nursery Trough** | The Breeding Trough with a **milk bucket** in the middle (you get the bucket back). | ![Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/nursery.png) |
+| **Aquatic Breeding Trough** | Prismarine shards down both sides, prismarine slabs along the bottom, **kelp or a sea pickle** in the middle. | ![Aquatic Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_breeder.png) |
+| **Aquatic Nursery Trough** | The same with a **milk bucket** in the middle (you get the bucket back). | ![Aquatic Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_nursery.png) |
+| **Adult Gate** ×2 | Two fence gates of the same wood and an iron ingot, anywhere in the grid. Any wood; the gates take its look and name. | ![Adult Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/adult_gate.png) |
+| **Baby Gate** ×2 | Two fence gates of the same wood, an iron ingot and a milk bucket, anywhere in the grid (you get the bucket back). | ![Baby Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/baby_gate.png) |
+
+The pictures show oak; any wood works.
 
 ---
 
