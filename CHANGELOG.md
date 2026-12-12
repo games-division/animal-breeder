@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.9.2 (2026-12-12)
+- **Renamed the troughs**: Breeder is now the Breeding Trough, Nursery the Nursery Trough, and the aquatic ones the Aquatic Breeding Trough and Aquatic Nursery Trough. Only the names changed: troughs already placed keep working.
+
 ## 0.9.1 (2026-12-12)
 - **Mod icon**: the Breeder trough in pixel art on a patch of grass under a blue sky, with love hearts floating above it (shows in the mod list and launchers).
 

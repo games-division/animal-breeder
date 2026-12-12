@@ -73,6 +73,12 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   there can rate the gate open for allowed animals and blocked for the rest, so allowed animals plan routes through it
   and the others don't try. Risk resolved, pending a test.
 
+## 4d. Names (owner, 2026-12-12; 0.9.2)
+
+Display names: **Breeding Trough**, **Nursery Trough**, **Aquatic Breeding Trough**, **Aquatic Nursery Trough**
+(were Breeder / Nursery / Aquatic Breeder / Aquatic Nursery). Block ids unchanged (`breeder`, `nursery`,
+`aquatic_breeder`, `aquatic_nursery`) so placed troughs keep working. The mod stays Animal Breeder.
+
 ## 4c. Gate timber and the baby flap (owner, 2026-12-12; 0.8.0)
 
 - Gates come in **any wood** (the fence gate they're made from); the timber is block-entity data, drawn by the
