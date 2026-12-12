@@ -36,6 +36,12 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 - **Population cap** (owner): feeding stops once there are **16 of that kind within the 8 block area**, so it can't
   flood the area and slow the server.
 
+## 3a. Water (owner, 2026-12-12; built in 0.4.0)
+
+- Every trough is waterloggable (no air gap underwater).
+- **Aquatic Breeder / Aquatic Nursery**: prismarine trough with a lattice top (reef feeding station). Recipe: prismarine
+  shards U, prismarine slabs, sea pickle or kelp (Breeder) / milk bucket (Nursery) in the centre.
+
 ## 4a. Double farm gates (owner, 2026-12-12; built in 0.3.0)
 
 - **Two blocks wide**, one item; each half hung on its own outer post, "French door style".

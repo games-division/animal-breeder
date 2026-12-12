@@ -33,7 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A feeder trough: the Breeder (adults that are ready eat and go into love mode) or the Nursery (babies eat and grow
  * faster). 27 slots of food, like a barrel. The trough runs along its axis (the player's facing when placed).
  */
-public class FeederBlock extends BaseEntityBlock {
+public class FeederBlock extends BaseEntityBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
+	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public enum Kind { BREEDER, NURSERY }
 
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -76,11 +77,22 @@ public class FeederBlock extends BaseEntityBlock {
 	}
 
 	private final Kind kind;
+	private final boolean aquatic;
+
+	public boolean aquatic() {
+		return aquatic;
+	}
 
 	public FeederBlock(Properties props, Kind kind) {
+		this(props, kind, false);
+	}
+
+	/** {@code aquatic}: the prismarine Aquatic Breeder / Nursery, made for underwater (any trough can be waterlogged). */
+	public FeederBlock(Properties props, Kind kind, boolean aquatic) {
 		super(props);
 		this.kind = kind;
-		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false));
+		this.aquatic = aquatic;
+		registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(NEG, false).setValue(POS, false).setValue(WATERLOGGED, false));
 	}
 
 	public Kind kind() {
@@ -89,7 +101,7 @@ public class FeederBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(AXIS, NEG, POS);
+		builder.add(AXIS, NEG, POS, WATERLOGGED);
 	}
 
 	/**
@@ -107,7 +119,8 @@ public class FeederBlock extends BaseEntityBlock {
 				axis = face.getAxis();
 			}
 		}
-		BlockState state = defaultBlockState().setValue(AXIS, axis);
+		BlockState state = defaultBlockState().setValue(AXIS, axis)
+				.setValue(WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).is(net.minecraft.world.level.material.Fluids.WATER));
 		if (ctx.isSecondaryUseActive()) {
 			return state;
 		}
@@ -155,6 +168,9 @@ public class FeederBlock extends BaseEntityBlock {
 	@Override
 	protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
 			BlockPos pos, Direction dir, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+		if (state.getValue(WATERLOGGED)) {
+			ticks.scheduleTick(pos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
+		}
 		if (dir.getAxis() != state.getValue(AXIS)) {
 			return state;
 		}
@@ -177,6 +193,12 @@ public class FeederBlock extends BaseEntityBlock {
 			case CLOCKWISE_90, COUNTERCLOCKWISE_90 -> state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
 			default -> state;
 		}; // joins are re-worked out by updateShape
+	}
+
+	/** Waterlogged: the water stays in the block, so an underwater trough leaves no air pocket. */
+	@Override
+	protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override

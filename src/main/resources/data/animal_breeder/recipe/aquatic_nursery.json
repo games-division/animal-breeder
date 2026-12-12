@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:prismarine_shard",
+    "S": "minecraft:prismarine_slab",
+    "F": "minecraft:milk_bucket"
+  },
+  "pattern": [
+    "P P",
+    "PFP",
+    "SSS"
+  ],
+  "result": {
+    "id": "animal_breeder:aquatic_nursery",
+    "count": 1
+  }
+}

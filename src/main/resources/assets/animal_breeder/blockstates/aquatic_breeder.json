@@ -1,0 +1,97 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_mid"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "neg": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_neg_open"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "neg": "false"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_neg_closed"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "pos": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_pos_open"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "pos": "false"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_pos_closed"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "neg": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_neg_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "neg": "false"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_neg_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "pos": "true"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_pos_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "pos": "false"
+      },
+      "apply": {
+        "model": "animal_breeder:block/aquatic_breeder_pos_closed",
+        "y": 90
+      }
+    }
+  ]
+}

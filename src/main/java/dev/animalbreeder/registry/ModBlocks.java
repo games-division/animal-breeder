@@ -27,6 +27,12 @@ public final class ModBlocks {
 	public static final Block NURSERY = registerBlock("nursery", p -> new FeederBlock(p, FeederBlock.Kind.NURSERY));
 	public static final Item NURSERY_ITEM = registerItem("nursery", NURSERY);
 
+	public static final Block AQUATIC_BREEDER = registerBlock("aquatic_breeder", p -> new FeederBlock(p, FeederBlock.Kind.BREEDER, true), aquaticProps());
+	public static final Item AQUATIC_BREEDER_ITEM = registerItem("aquatic_breeder", AQUATIC_BREEDER);
+
+	public static final Block AQUATIC_NURSERY = registerBlock("aquatic_nursery", p -> new FeederBlock(p, FeederBlock.Kind.NURSERY, true), aquaticProps());
+	public static final Item AQUATIC_NURSERY_ITEM = registerItem("aquatic_nursery", AQUATIC_NURSERY);
+
 	public static final Block ADULT_GATE = registerBlock("adult_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.ADULT));
 	public static final Item ADULT_GATE_ITEM = registerItem("adult_gate", ADULT_GATE);
 
@@ -37,9 +43,18 @@ public final class ModBlocks {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion();
 	}
 
+	/** Prismarine: stone-like, needs a pickaxe like prismarine. */
+	private static BlockBehaviour.Properties aquaticProps() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).strength(1.5f, 6.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion();
+	}
+
 	private static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory) {
+		return registerBlock(name, factory, props());
+	}
+
+	private static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, AnimalBreeder.id(name));
-		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props().setId(key)));
+		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(props.setId(key)));
 	}
 
 	private static Item registerItem(String name, Block block) {

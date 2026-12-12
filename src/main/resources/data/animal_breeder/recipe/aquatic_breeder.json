@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:prismarine_shard",
+    "S": "minecraft:prismarine_slab",
+    "F": [
+      "minecraft:sea_pickle",
+      "minecraft:kelp"
+    ]
+  },
+  "pattern": [
+    "P P",
+    "PFP",
+    "SSS"
+  ],
+  "result": {
+    "id": "animal_breeder:aquatic_breeder",
+    "count": 1
+  }
+}

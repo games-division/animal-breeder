@@ -219,8 +219,14 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 		boolean bucket = s.is(Items.TROPICAL_FISH_BUCKET); // axolotl food: the bucket comes back with water
 		s.shrink(1);
 		if (bucket) {
+			int free = -1;
+			for (int i = 0; i < food.getContainerSize() && free < 0; i++) {
+				free = food.getItem(i).isEmpty() ? i : -1;
+			}
 			if (s.isEmpty()) {
 				food.setItem(slot, new ItemStack(Items.WATER_BUCKET));
+			} else if (free >= 0) {
+				food.setItem(free, new ItemStack(Items.WATER_BUCKET)); // into the trough, not loose in the water
 			} else {
 				net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5,
 						new ItemStack(Items.WATER_BUCKET));

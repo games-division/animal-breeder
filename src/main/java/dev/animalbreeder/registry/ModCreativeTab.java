@@ -26,6 +26,8 @@ public final class ModCreativeTab {
 				.displayItems((params, output) -> {
 					output.accept(ModBlocks.BREEDER_ITEM);
 					output.accept(ModBlocks.NURSERY_ITEM);
+					output.accept(ModBlocks.AQUATIC_BREEDER_ITEM);
+					output.accept(ModBlocks.AQUATIC_NURSERY_ITEM);
 					output.accept(ModBlocks.ADULT_GATE_ITEM);
 					output.accept(ModBlocks.BABY_GATE_ITEM);
 				})

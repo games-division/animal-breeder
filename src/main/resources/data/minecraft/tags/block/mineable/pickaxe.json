@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "animal_breeder:aquatic_breeder",
+    "animal_breeder:aquatic_nursery"
+  ]
+}
