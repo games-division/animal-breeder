@@ -148,12 +148,16 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 		}
 		double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(pos)));
 		if (d <= ARRIVED) {
+			// Arrived: let it go, free to wander off. It's a valid target again, but being close it won't be the furthest
+			// while there are others to call (owner, 2026-12-12).
+			dev.animalbreeder.ai.FeedGoal.release(a);
 			return false;
 		}
 		if (d < bestDist - 1) {
 			bestDist = d;
 			calledAt = now;
 		} else if (now - calledAt > PATIENCE) {
+			dev.animalbreeder.ai.FeedGoal.release(a);
 			givenUp.put(called, now + GIVE_UP_FOR);
 			nextCall = now;
 			return false;

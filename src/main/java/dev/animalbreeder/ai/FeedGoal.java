@@ -37,6 +37,16 @@ public final class FeedGoal extends Goal {
 		WANTS.put(a, new Want(pos.immutable(), a.level().getGameTime() + ticks));
 	}
 
+	/** Stop calling this mob (it may go where it likes). */
+	public static void release(Mob a) {
+		WANTS.remove(a);
+		if (a.getBrain().checkMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+				net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+			a.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+		}
+		a.getNavigation().stop();
+	}
+
 	/** Is a feeder calling this animal right now? */
 	public static boolean isWanted(Mob a) {
 		Want w = WANTS.get(a);
