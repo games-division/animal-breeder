@@ -1,7 +1,7 @@
 {
   "block.animal_breeder.breeder": "Breeding Trough",
   "block.animal_breeder.nursery": "Nursery Trough",
-  "itemGroup.animal_breeder": "Animal Breeder",
+  "itemGroup.animal_breeder": "Mob Breeder",
   "status.animal_breeder.empty": "No food in the trough",
   "status.animal_breeder.none": "No animal within 8 blocks eats this food",
   "status.animal_breeder.breeder": "%1$s: %2$s nearby, %3$s ready, %4$s resting, %5$s young",

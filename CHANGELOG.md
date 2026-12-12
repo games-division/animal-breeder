@@ -1,6 +1,9 @@
 # Changelog
 
-Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
+Mob Breeder (was Animal Breeder) for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
+
+## 0.9.5 (2026-12-12)
+- **Renamed to Mob Breeder** (it may take in monsters later). Only the name changes: blocks, items, recipes and worlds are unaffected. The jar is now `mob-breeder-<version>.jar`.
 
 ## 0.9.4 (2026-12-12)
 - **Icon touch-up**: the pig's head is now properly blocky.

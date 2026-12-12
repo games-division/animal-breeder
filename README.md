@@ -1,4 +1,4 @@
-# Animal Breeder
+# Mob Breeder
 
 Automatic animal farming that still feels like Minecraft. Fill a trough and the animals around it come over, eat and breed. Raise the young in a nursery, and sort everyone with one-way gates that only let the right animals through.
 
@@ -135,7 +135,7 @@ Add **Lures** (a separate mod) to call animals from further away, for example to
 
 ## Works well with
 
-- **Lures**: posts that call animals (and monsters) from up to 64 blocks away. They work through Animal Breeder's gates.
+- **Lures**: posts that call animals (and monsters) from up to 64 blocks away. They work through Mob Breeder's gates.
 - **Sorting Pipes**: pipe food straight into troughs.
 
 Licence: MPL-2.0.

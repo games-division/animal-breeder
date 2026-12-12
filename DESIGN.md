@@ -1,4 +1,7 @@
-# Animal Breeder: design
+# Mob Breeder (was Animal Breeder): design
+
+Renamed to **Mob Breeder** on 2026-12-12 (owner: "We might extend it to monsters later"); the CurseForge project is
+Mob Breeder. Mod id `animal_breeder`, package `dev.animalbreeder` and the GitHub repo name are unchanged.
 
 Status: **design stage** (started 2026-12-12).
 Target: Fabric 26.3. Mod id `animal_breeder`, slug `animal-breeder` (free on Modrinth on 2026-12-12), package

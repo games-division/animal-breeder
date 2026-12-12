@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "animal_breeder",
   "version": "${version}",
-  "name": "Animal Breeder",
+  "name": "Mob Breeder",
   "description": "Feeder troughs that breed animals and raise their young, and gates that sort animals by age and kind.",
   "authors": [
     "The Farm"

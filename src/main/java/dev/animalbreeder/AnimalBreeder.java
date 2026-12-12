@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 public final class AnimalBreeder implements ModInitializer {
 	public static final String MOD_ID = "animal_breeder";
-	public static final Logger LOGGER = LoggerFactory.getLogger("Animal Breeder");
+	public static final Logger LOGGER = LoggerFactory.getLogger("Mob Breeder");
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -52,6 +52,6 @@ public final class AnimalBreeder implements ModInitializer {
 						new dev.animalbreeder.ai.FeedGoal(a));
 			}
 		});
-		LOGGER.info("Animal Breeder loaded");
+		LOGGER.info("Mob Breeder loaded");
 	}
 }
