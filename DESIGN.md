@@ -80,7 +80,11 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   it) it calls **one** matching animal, the **furthest within 32 blocks**, so it can pull animals back from other
   paddocks (owner: "otherwise the closer animals will stay where they are").
 - An animal making no headway for 20 s is skipped for 5 min and the next furthest is called.
-- Recipe: lead + wooden fence + item frame.
+- Recipe (0.6.1): lead + 2 wooden fences = 2 lure posts.
+- **Adjustable (owner, 2026-12-12; 0.6.1)**: posts stack like fences, the top block wears a cap (so frames look
+  sensible). **1 high = young animals, 2 high = grown ones.** A frame on any side of any block; each frame with an item
+  picks the animals and adds **8 blocks** of reach each way (a chunk across), **max 32** (four frames). Items group:
+  wheat x2 = cows within 16; potato x1 = pigs within 8. Groups take turns, one call per 30 s.
 
 ## 5. Decided 2026-12-12 (owner)
 

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
-      "model": "animal_breeder:block/lure"
+    "top=false": {
+      "model": "animal_breeder:block/lure_post"
+    },
+    "top=true": {
+      "model": "animal_breeder:block/lure_post_top"
     }
   }
 }

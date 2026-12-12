@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.6.1 (2026-12-12)
+- **Lures stack and take frames**: a Lure is now a post that stacks like a fence post, with a cap on the top block. One block high it calls young animals; two high it calls grown ones. Sneak + right-click with an item frame to fit a frame on any side of any lure block, and put an item in it: each frame picks which animals to call and adds 8 blocks of reach in every direction (a chunk across), up to 32 blocks with four frames of the same item. Wheat in two frames calls cows from 16 blocks; a potato in another frame also calls pigs from 8. Different kinds take turns, one call every 30 seconds. Right-click a lure with an empty hand to see what it calls and how far. Recipe: a lead and two wooden fences make two lure posts. (The tray from 0.6.0 is gone; put items in frames instead.)
+
 ## 0.6.0 (2026-12-12)
 - **Lure**: a post with a tray (lead + wooden fence + item frame). Put an item on the tray (right-click) to choose what it calls: an animal's key item, or any item for the animals that eat it. Every 30 seconds it calls one of them, the furthest within 32 blocks, to walk to it, through gates that let it pass; so animals can be drawn back from other paddocks. An animal that can't get there (a gate that won't let it through) is given up on for 5 minutes and the next furthest is called. Animals on leads, ridden or told to sit are left alone. Right-clicking with an empty hand takes the item back and shows what it's doing.
 

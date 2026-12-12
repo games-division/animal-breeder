@@ -4,7 +4,6 @@
 package dev.animalbreeder.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.animalbreeder.block.LureBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -14,13 +13,12 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The Lure's item, lying on its tray. */
+/** A lure block's frames, one per side of its post. */
 public final class LureRenderer implements BlockEntityRenderer<LureBlockEntity, LureRenderer.State> {
 	private final ItemModelResolver items;
 
@@ -29,7 +27,8 @@ public final class LureRenderer implements BlockEntityRenderer<LureBlockEntity, 
 	}
 
 	public static final class State extends BlockEntityRenderState {
-		final ItemStackRenderState item = new ItemStackRenderState();
+		final ItemStackRenderState[] items = {new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState()};
+		final boolean[] framed = new boolean[4];
 	}
 
 	@Override
@@ -40,24 +39,26 @@ public final class LureRenderer implements BlockEntityRenderer<LureBlockEntity, 
 	@Override
 	public void extractRenderState(LureBlockEntity be, State s, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
-		ItemStack f = be.item();
-		if (f.isEmpty()) {
-			s.item.clear();
-		} else {
-			items.updateForTopItem(s.item, f, ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong());
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			int i = d.get2DDataValue();
+			s.framed[i] = be.frames().has(d);
+			ItemStack f = be.frames().item(d);
+			if (f.isEmpty()) {
+				s.items[i].clear();
+			} else {
+				items.updateForTopItem(s.items[i], f, ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong() + i);
+			}
 		}
 	}
 
+	/** Frames on the post's sides: the post's faces are 2 px from its centre; frames sit 3..11 px up. */
 	@Override
 	public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (s.item.isEmpty()) {
-			return;
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			int i = d.get2DDataValue();
+			if (s.framed[i]) {
+				FrameRender.submit(pose, collector, s.lightCoords, d, 2F / 16F, 3F, s.items[i]);
+			}
 		}
-		pose.pushPose();
-		pose.translate(0.5F, 13.05F / 16F, 0.5F);
-		pose.rotateDegrees(Axis.XP, -90F);
-		pose.scale(0.5F, 0.5F, 0.5F);
-		s.item.submit(pose, collector, s.lightCoords, OverlayTexture.NO_OVERLAY, 0);
-		pose.popPose();
 	}
 }

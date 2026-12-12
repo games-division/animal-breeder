@@ -12,6 +12,10 @@
   "block.animal_breeder.aquatic_breeder": "Aquatic Breeder",
   "block.animal_breeder.aquatic_nursery": "Aquatic Nursery",
   "block.animal_breeder.lure": "Lure",
-  "status.animal_breeder.lure_calling": "Calling a %s (%s blocks away)",
-  "status.animal_breeder.lure_idle": "Next call in %s s"
+  "status.animal_breeder.lure_calling": "now calling a %s, %s blocks away",
+  "status.animal_breeder.lure_adults": "grown",
+  "status.animal_breeder.lure_young": "young",
+  "status.animal_breeder.lure_no_frames": "Lure (calls %s animals): no frames with items yet",
+  "status.animal_breeder.lure_calls": "Lure calls %s animals:",
+  "status.animal_breeder.lure_group": "[%s: %s blocks]"
 }

@@ -5,72 +5,98 @@ package dev.animalbreeder.block;
 
 import dev.animalbreeder.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Lure (owner, 2026-12-12): a post with a tray. The item on the tray says which animals it calls (as a frame: an animal's
- * key item, or the animals that eat it). Every so often it calls one of them, the furthest within range, to walk to it,
- * so animals can be drawn out of other paddocks (through gates that let them). Right-click with an item to set it,
- * with an empty hand to take it back.
+ * Lure (owner, 2026-12-12): a post that stacks like a fence post; the top block wears a cap. One block high it calls young
+ * animals, two (or more) high it calls grown ones. Frames fit on every side of every block (sneak + right-click with an
+ * item frame); each frame holding an item says which animals to call and adds 8 blocks of range for them (a chunk
+ * across), up to 32 blocks with four frames. The bottom block does the calling.
  */
 public class LureBlock extends BaseEntityBlock {
-	private static final VoxelShape SHAPE = Shapes.or(Block.box(6, 0, 6, 10, 12, 10), Block.box(3, 12, 3, 13, 13, 13));
+	/** Nothing lure-like above: this block wears the cap. */
+	public static final BooleanProperty TOP = BooleanProperty.create("top");
+
+	private static final VoxelShape POST = Block.box(6, 0, 6, 10, 16, 10);
+	private static final VoxelShape POST_TOP = Shapes.or(Block.box(6, 0, 6, 10, 13, 10), Block.box(5, 13, 5, 11, 16, 11));
 
 	public LureBlock(Properties props) {
 		super(props);
+		registerDefaultState(stateDefinition.any().setValue(TOP, true));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(TOP);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		return defaultBlockState().setValue(TOP, !ctx.getLevel().getBlockState(ctx.getClickedPos().above()).is(this));
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction dir,
+			BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+		return dir == Direction.UP ? state.setValue(TOP, !neighborState.is(this)) : state;
 	}
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		return SHAPE;
+		return state.getValue(TOP) ? POST_TOP : POST;
+	}
+
+	/** Fence height, like a fence post. */
+	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		return Block.box(6, 0, 6, 10, 24, 10);
 	}
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 			BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof LureBlockEntity be) || !be.item().isEmpty()) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
-		}
-		if (!level.isClientSide()) {
-			be.setItem(stack.copyWithCount(1));
-			stack.consume(1, player);
-			level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0f, 1.0f);
-		}
-		return InteractionResult.SUCCESS;
+		InteractionResult r = Frames.useItem(level, pos, player, stack, hit.getDirection());
+		return r != null ? r : InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
+	/** Frames first; otherwise say what the lure is doing. */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof LureBlockEntity be) || be.item().isEmpty()) {
-			return InteractionResult.PASS;
+		InteractionResult r = Frames.useEmptyHand(level, pos, player, hit.getDirection());
+		if (r != null) {
+			return r;
 		}
 		if (level instanceof ServerLevel sl) {
-			ItemStack out = be.item();
-			be.setItem(ItemStack.EMPTY);
-			if (!player.addItem(out)) {
-				Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, out);
+			BlockPos bottom = pos;
+			while (level.getBlockState(bottom.below()).is(this)) {
+				bottom = bottom.below();
 			}
-			level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0f, 1.0f);
-			player.sendOverlayMessage(be.status(sl));
+			if (level.getBlockEntity(bottom) instanceof LureBlockEntity be) {
+				player.sendOverlayMessage(be.status(sl));
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}

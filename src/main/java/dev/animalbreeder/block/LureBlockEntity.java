@@ -4,22 +4,25 @@
 package dev.animalbreeder.block;
 
 import dev.animalbreeder.registry.ModBlockEntities;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Containers;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,88 +30,136 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * The Lure's calling (owner, 2026-12-12): every {@link #PERIOD} ticks it picks the furthest animal within {@link #RANGE}
- * blocks that its item matches and walks it here, one at a time. An animal that makes no headway (a gate that won't
- * let it through, a wall) is given up on for {@link #GIVE_UP_FOR} ticks and the next furthest is called.
+ * A lure block's frames; the bottom block of a stack also does the calling (owner, 2026-12-12). The stack's frames are
+ * grouped by item: each group calls the animals its item stands for, from 8 blocks per frame (a chunk across) (up to {@link #MAX_RANGE}).
+ * Every {@link #PERIOD} ticks the next group in turn calls one animal, the furthest in range (grown ones for a lure two
+ * or more high, young ones for one block), to walk here. One that makes no headway is skipped for a while.
  */
-public class LureBlockEntity extends BlockEntity {
-	public static final int RANGE = 32;
+public class LureBlockEntity extends BlockEntity implements Frames.Holder {
+	public static final int RANGE_PER_FRAME = 8; // half a chunk each way: one frame covers a chunk (owner)
+	public static final int MAX_RANGE = 32; // four frames: the strongest lure (owner)
+	public static final int MAX_HEIGHT = 4;
 	public static final int PERIOD = 600; // 30 s between calls
-	private static final int ARRIVED = 3; // blocks
+	private static final int ARRIVED = 3;
 	private static final int PATIENCE = 400; // 20 s to make headway
 	private static final int GIVE_UP_FOR = 6000; // 5 min
 
-	private ItemStack item = ItemStack.EMPTY;
+	private final Frames frames = new Frames();
 	private UUID called;
 	private long calledAt, nextCall;
 	private double bestDist;
+	private int turn;
 	private final Map<UUID, Long> givenUp = new HashMap<>();
 
 	public LureBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.LURE, pos, state);
 	}
 
-	public ItemStack item() {
-		return item.copy();
+	@Override
+	public Frames frames() {
+		return frames;
 	}
 
-	public void setItem(ItemStack stack) {
-		item = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
-		called = null;
+	@Override
+	public boolean canFrame(BlockState state, Direction face) {
+		return face.getAxis().isHorizontal();
+	}
+
+	@Override
+	public void framesChanged() {
 		setChanged();
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 		}
 	}
 
+	// ---- the stack -----------------------------------------------------------------------------------------
+
+	private boolean isBottom() {
+		return level != null && !level.getBlockState(worldPosition.below()).is(getBlockState().getBlock());
+	}
+
+	/** The lure blocks of this stack, bottom up (this one is the bottom). */
+	private List<LureBlockEntity> stack() {
+		List<LureBlockEntity> out = new ArrayList<>();
+		BlockPos p = worldPosition;
+		while (out.size() < MAX_HEIGHT && level.getBlockEntity(p) instanceof LureBlockEntity be) {
+			out.add(be);
+			p = p.above();
+		}
+		return out;
+	}
+
+	/** Each framed item and how many frames hold it, in the order first seen. */
+	private Map<Item, Integer> groups(List<LureBlockEntity> stack) {
+		Map<Item, Integer> g = new LinkedHashMap<>();
+		for (LureBlockEntity be : stack) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				ItemStack f = be.frames.item(d);
+				if (!f.isEmpty()) {
+					g.merge(f.getItem(), 1, Integer::sum);
+				}
+			}
+		}
+		return g;
+	}
+
+	// ---- calling -------------------------------------------------------------------------------------------
+
 	void serverTick(ServerLevel level, BlockPos pos) {
 		long now = level.getGameTime();
-		if (now % 20 != 0 || item.isEmpty()) {
+		if (now % 20 != 0 || !isBottom()) {
 			return;
 		}
 		if (called != null && !keepCalling(level, pos, now)) {
 			called = null;
 		}
 		if (called == null && now >= nextCall) {
-			callFurthest(level, pos, now);
+			List<LureBlockEntity> stack = stack();
+			Map<Item, Integer> g = groups(stack);
+			if (!g.isEmpty()) {
+				List<Item> items = new ArrayList<>(g.keySet());
+				Item item = items.get(Math.floorMod(turn++, items.size()));
+				callFurthest(level, pos, now, new ItemStack(item), Math.min(MAX_RANGE, RANGE_PER_FRAME * g.get(item)), stack.size() >= 2);
+			}
 			nextCall = now + PERIOD;
 		}
 	}
 
-	/** Walk the called animal on; false once it has arrived, gone, or made no headway for a while. */
 	private boolean keepCalling(ServerLevel level, BlockPos pos, long now) {
 		if (!(level.getEntity(called) instanceof Animal a) || !a.isAlive()) {
 			return false;
 		}
-		double d = Math.sqrt(a.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)));
+		double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(pos)));
 		if (d <= ARRIVED) {
 			return false;
 		}
 		if (d < bestDist - 1) {
 			bestDist = d;
-			calledAt = now; // headway: patience starts again
+			calledAt = now;
 		} else if (now - calledAt > PATIENCE) {
 			givenUp.put(called, now + GIVE_UP_FOR);
-			nextCall = now; // try the next one straight away
+			nextCall = now;
 			return false;
 		}
 		FeederBlockEntity.steer(a, pos);
 		return true;
 	}
 
-	private void callFurthest(ServerLevel level, BlockPos pos, long now) {
+	private void callFurthest(ServerLevel level, BlockPos pos, long now, ItemStack item, int range, boolean adults) {
 		givenUp.values().removeIf(until -> until < now);
 		Animal best = null;
 		double bestD = ARRIVED * 2;
-		for (Animal a : level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(RANGE, 8, RANGE), Animal::isAlive)) {
-			if (givenUp.containsKey(a.getUUID()) || !Frames.matches(a, item) || a.isPassenger() || a.isVehicle()
+		for (Animal a : level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(range, 8, range), Animal::isAlive)) {
+			if (a.isBaby() == adults || givenUp.containsKey(a.getUUID()) || !Frames.matches(a, item) || a.isPassenger() || a.isVehicle()
 					|| (a instanceof Leashable l && l.isLeashed()) || (a instanceof TamableAnimal t && t.isOrderedToSit())) {
 				continue;
 			}
-			double d = Math.sqrt(a.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)));
-			if (d > bestD) {
+			double d = Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(pos)));
+			if (d > bestD && d <= range) {
 				bestD = d;
 				best = a;
 			}
@@ -122,35 +173,44 @@ public class LureBlockEntity extends BlockEntity {
 	}
 
 	public Component status(ServerLevel level) {
-		if (called != null && level.getEntity(called) instanceof Animal a) {
-			return Component.translatable("status.animal_breeder.lure_calling", a.getType().getDescription(),
-					(int) Math.sqrt(a.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition))));
+		List<LureBlockEntity> stack = stack();
+		Map<Item, Integer> g = groups(stack);
+		Component age = Component.translatable(stack.size() >= 2 ? "status.animal_breeder.lure_adults" : "status.animal_breeder.lure_young");
+		if (g.isEmpty()) {
+			return Component.translatable("status.animal_breeder.lure_no_frames", age);
 		}
-		return Component.translatable("status.animal_breeder.lure_idle", (int) Math.max(0, (nextCall - level.getGameTime()) / 20));
+		net.minecraft.network.chat.MutableComponent line = Component.translatable("status.animal_breeder.lure_calls", age);
+		for (Map.Entry<Item, Integer> e : g.entrySet()) {
+			line.append(" ").append(Component.translatable("status.animal_breeder.lure_group", new ItemStack(e.getKey()).getHoverName(),
+					Math.min(MAX_RANGE, RANGE_PER_FRAME * e.getValue())));
+		}
+		if (called != null && level.getEntity(called) instanceof Animal a) {
+			line.append(" ").append(Component.translatable("status.animal_breeder.lure_calling", a.getType().getDescription(),
+					(int) Math.sqrt(a.distanceToSqr(Vec3.atCenterOf(worldPosition)))));
+		}
+		return line;
 	}
+
+	// ---- saving and sync -----------------------------------------------------------------------------------
 
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
-		if (level != null && !item.isEmpty()) {
-			Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, item);
+		if (level != null) {
+			frames.dropAll(level, pos);
 		}
 	}
 
 	@Override
 	protected void saveAdditional(ValueOutput out) {
 		super.saveAdditional(out);
-		if (!item.isEmpty()) {
-			out.store("item", ItemStack.CODEC, item);
-		}
+		frames.save(out);
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
-		item = in.read("item", ItemStack.CODEC)
-				.or(() -> in.read("item_id", BuiltInRegistries.ITEM.byNameCodec()).map(ItemStack::new)) // client sync
-				.orElse(ItemStack.EMPTY);
+		frames.load(in);
 	}
 
 	@Override
@@ -161,9 +221,7 @@ public class LureBlockEntity extends BlockEntity {
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = new CompoundTag();
-		if (!item.isEmpty()) {
-			tag.putString("item_id", BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
-		}
+		frames.writeSync(tag);
 		return tag;
 	}
 }
