@@ -1,6 +1,9 @@
 # Changelog
 
-Mob Breeder (was Animal Breeder) for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
+Mob Breeder (was Animal Breeder) for Minecraft 26.4 and 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
+
+## 0.9.6 (2026-12-13)
+- **Trough recipes are two rows high, like a boat**: planks (or prismarine shards) with the gap or centre item between them, over a row of slabs. Two fewer planks or shards each.
 
 ## 0.9.5 (2026-12-12)
 - **Renamed to Mob Breeder** (it may take in monsters later). Only the name changes: blocks, items, recipes and worlds are unaffected. The jar is now `mob-breeder-<version>.jar`.

@@ -43,7 +43,9 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 
 - Every trough is waterloggable (no air gap underwater).
 - **Aquatic Breeder / Aquatic Nursery**: prismarine trough with a lattice top (reef feeding station). Recipe: prismarine
-  shards U, prismarine slabs, sea pickle or kelp (Breeder) / milk bucket (Nursery) in the centre.
+  shard, sea pickle or kelp (Breeder) / milk bucket (Nursery), shard over a row of prismarine slabs.
+- **Trough recipes are two rows, like a boat** (owner, 2026-12-13; 0.9.6; were three, a leftover from the food in
+  the centre): `P P` / `SSS` (Breeding), `PFP` / `SSS` (Nursery: milk bucket; aquatic ones as above).
 
 ## 4a. Double farm gates (owner, 2026-12-12; built in 0.3.0)
 
