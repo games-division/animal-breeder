@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.9.4 (2026-12-12)
+- **Icon touch-up**: the pig's head is now properly blocky.
+
 ## 0.9.3 (2026-12-12)
 - **New icon**: a pig and a sheep eating at framed troughs, with love hearts above (512 px).
 
