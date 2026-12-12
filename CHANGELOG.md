@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.9.0 (2026-12-12)
+- **The Lure has moved to its own mod, Lures**, so it can be used without Animal Breeder (and for monsters). The two work together: install both to draw animals through the gates to the troughs. Lures placed with Animal Breeder 0.6 to 0.8 are removed; place them again from the Lures mod.
+
 ## 0.8.0 (2026-12-12)
 - **Gates in any wood**: Adult and Baby Gates are made from any fence gate (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped) and take its timber, named to match ("Spruce Adult Gate"). Each wood has its own recipe in the recipe book, unlocked by holding that fence gate.
 - **The Baby Gate is now a flap in a run**: one block wide, two blocks of space but 1.5 blocks to look at: two posts, a bar across their tops and a flap hanging from it. A young animal it lets through pushes the flap up and out of the way, one way only. Frames go on the flap. (The Adult Gate keeps its hinged, pairing design.) Baby Gates placed before 0.8.0 need placing again.

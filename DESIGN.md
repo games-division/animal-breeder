@@ -81,7 +81,7 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   the bar that lifts up and out for allowed young animals, one way. Frames on the flap. Adult Gate unchanged.
 - Lures: **empty frames amplify** every item group (+8 each).
 
-## 4b. Lure (owner, 2026-12-12; built in 0.6.0)
+## 4b. Lure (moved to its own mod, `mods/lures`, on 2026-12-12; Animal Breeder 0.9.0) (owner, 2026-12-12; built in 0.6.0)
 
 - Problem: troughs only draw animals within 8 blocks, so animals in another paddock never come to a gate.
 - A **Lure** block holds one item (as a frame: key item or food). **Periodically** (every 30 s, so animals don't swarm

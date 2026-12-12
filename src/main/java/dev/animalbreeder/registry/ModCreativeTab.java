@@ -28,7 +28,6 @@ public final class ModCreativeTab {
 					output.accept(ModBlocks.NURSERY_ITEM);
 					output.accept(ModBlocks.AQUATIC_BREEDER_ITEM);
 					output.accept(ModBlocks.AQUATIC_NURSERY_ITEM);
-					output.accept(ModBlocks.LURE_ITEM);
 					for (net.minecraft.world.item.Item gate : new net.minecraft.world.item.Item[]{ModBlocks.ADULT_GATE_ITEM, ModBlocks.BABY_GATE_ITEM}) {
 						for (String wood : ModComponents.WOODS) {
 							ItemStack g = new ItemStack(gate);

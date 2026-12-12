@@ -33,9 +33,6 @@ public final class ModBlocks {
 	public static final Block AQUATIC_NURSERY = registerBlock("aquatic_nursery", p -> new FeederBlock(p, FeederBlock.Kind.NURSERY, true), aquaticProps());
 	public static final Item AQUATIC_NURSERY_ITEM = registerItem("aquatic_nursery", AQUATIC_NURSERY);
 
-	public static final Block LURE = registerBlock("lure", dev.animalbreeder.block.LureBlock::new);
-	public static final Item LURE_ITEM = registerItem("lure", LURE);
-
 	public static final Block ADULT_GATE = registerBlock("adult_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.ADULT));
 	public static final Item ADULT_GATE_ITEM = registerItem("adult_gate", ADULT_GATE);
 

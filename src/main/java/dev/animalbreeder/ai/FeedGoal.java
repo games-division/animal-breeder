@@ -15,8 +15,7 @@ import net.minecraft.world.level.pathfinder.Path;
  * "Walk to the trough that wants me": added to goal-driven animals at the same priority as following someone holding
  * food (3), so it beats following a parent (4) and wandering (5) but not panicking or breeding. A feeder sets the
  * target ({@link #want}) about once a second while it would feed the animal; the target lapses if it stops.
- * (Brain-driven animals, like goats, are steered by a walk target instead.) Lures also call some hostile mobs, at
- * {@link #MONSTER_PRIORITY}; a mob with a target ignores the call.
+ * (Brain-driven animals, like goats, are steered by a walk target instead.)
  */
 public final class FeedGoal extends Goal {
 	public static final int PRIORITY = 3;
@@ -25,8 +24,6 @@ public final class FeedGoal extends Goal {
 	 * the goal runs at 1. A pet ordered to sit is never called (see FeederBlockEntity.readyToBreed).
 	 */
 	public static final int PET_PRIORITY = 1;
-	/** Hostile mobs called by a Lure: above wandering (zombies 7, skeletons 5), below attacking a player they see. */
-	public static final int MONSTER_PRIORITY = 4;
 
 	private record Want(BlockPos pos, long until) {}
 
