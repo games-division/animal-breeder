@@ -1,7 +1,8 @@
 """
 Draw the Animal Breeder icon: the Breeder trough as Minecraft-style isometric voxels (its real shape, 16 px long and
 10 wide), with original plank and feed textures, and pixel love hearts floating above. All original art.
-Usage: uv run --with pillow python -I tools/draw_icon.py <feed.png> <out_dir>
+Usage: uv run --with pillow python -I tools/draw_icon.py <feed.png> <out_dir> [scene]
+(scene: on a patch of grass under a sky gradient)
 """
 import random
 import sys
@@ -39,8 +40,27 @@ box(1, 2, 11, 15, 9, 13, "wood")     # long side (front)
 box(1, 2, 5, 3, 9, 11, "wood")       # end
 box(13, 2, 5, 15, 9, 11, "wood")     # end
 box(3, 2, 5, 13, 8, 11, "feed")      # feed, nearly full
+SCENE = len(sys.argv) > 3 and sys.argv[3] == "scene"
+if SCENE:
+    # Shift the trough up onto a patch of grass (3 px of dirt with a grass top), a little bigger than it.
+    vox = {(x, y + 3, z): k for (x, y, z), k in vox.items()}
+    for x in range(-3, 19):
+        for z in range(-1, 17):
+            for y in range(0, 3):
+                vox[(x, y, z)] = "grass" if y == 2 else "dirt"
+
+GRASS = [(96, 152, 60), (86, 140, 52), (106, 164, 68), (78, 128, 48)]
+DIRT = [(134, 96, 67), (121, 85, 58), (145, 106, 75), (108, 76, 52)]
 
 def colour(kind, x, y, z, face):
+    if kind in ("grass", "dirt"):
+        r = random.Random(x * 73856093 ^ y * 19349663 ^ z * 83492791)
+        pal = GRASS if (kind == "grass" and face == "top") else DIRT
+        if kind == "grass" and face != "top":
+            pal = GRASS if r.random() < 0.5 else DIRT  # grass hanging over the top edge of the dirt
+        c = r.choice(pal)
+        shade = {"top": 1.0, "left": 0.78, "right": 0.62}[face]
+        return tuple(int(v * shade) for v in c)
     if kind == "feed":
         c = feed_tex.getpixel((x % 16, z % 16))
     elif face == "top":
@@ -56,7 +76,7 @@ W = H = 256
 def render(bg):
     img = Image.new("RGBA", (W, H), bg)
     d = ImageDraw.Draw(img)
-    ox, oy = W // 2 - (16 - 16) * S // 2 + 4, 150
+    ox, oy = (W // 2 + 4, 132) if SCENE else (W // 2 + 4, 150)
     def pt(x, y, z):
         # x to the lower right, z to the lower left, y up
         return (ox + (x - z) * S, oy + (x + z) * S // 2 - y * S)
@@ -84,7 +104,17 @@ def render(bg):
     heart(104, 22, 3)
     return img
 
-render((0, 0, 0, 0)).save(f"{out_dir}/icon-transparent.png")
-bg = render((24, 38, 40, 255))
-bg.save(f"{out_dir}/icon-dark.png")
+if SCENE:
+    # Sky: a soft vertical gradient, light at the horizon.
+    sky = Image.new("RGBA", (W, H))
+    for yy in range(H):
+        t = yy / H
+        sky.paste((int(92 + 80 * t), int(156 + 60 * t), int(214 + 25 * t), 255), (0, yy, W, yy + 1))
+    img = render((0, 0, 0, 0))
+    sky.alpha_composite(img)
+    sky.save(f"{out_dir}/icon-scene.png")
+else:
+    render((0, 0, 0, 0)).save(f"{out_dir}/icon-transparent.png")
+    bg = render((24, 38, 40, 255))
+    bg.save(f"{out_dir}/icon-dark.png")
 print("ok")

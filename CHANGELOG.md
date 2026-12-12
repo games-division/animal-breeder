@@ -3,7 +3,7 @@
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
 ## 0.9.1 (2026-12-12)
-- **Mod icon**: the Breeder trough in pixel art with love hearts floating above it (shows in the mod list and launchers).
+- **Mod icon**: the Breeder trough in pixel art on a patch of grass under a blue sky, with love hearts floating above it (shows in the mod list and launchers).
 
 ## 0.9.0 (2026-12-12)
 - **The Lure has moved to its own mod, Lures**, so it can be used without Animal Breeder (and for monsters). The two work together: install both to draw animals through the gates to the troughs. Lures placed with Animal Breeder 0.6 to 0.8 are removed; place them again from the Lures mod.
