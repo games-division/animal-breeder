@@ -2,7 +2,7 @@
 
 Automatic animal farming that still feels like Minecraft. Fill a trough and the animals around it come over, eat and breed. Raise the young in a nursery, and sort everyone with one-way gates that only let the right animals through.
 
-Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and** every client.
+Minecraft 26.4 (26.3 on the mc-26.3 branch) · Fabric · requires Fabric API · install on the server **and** every client.
 
 ---
 
