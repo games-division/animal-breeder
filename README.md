@@ -14,8 +14,8 @@ Minecraft 26.3 · Fabric · requires Fabric API · install on the server **and**
 | **Nursery Trough** | Young animals within 8 blocks eat and grow up faster, and are kept close by until they're grown. | The Breeding Trough shape with a **milk bucket** in the gap (you get the bucket back). |
 | **Aquatic Breeding Trough** | The same, built for underwater animals (prismarine, lattice top). | Prismarine shard, **kelp or a sea pickle**, prismarine shard, over a row of prismarine slabs. |
 | **Aquatic Nursery Trough** | The nursery, for underwater young. | Prismarine shard, **milk bucket**, prismarine shard, over a row of prismarine slabs. |
-| **Adult Gate** | A farm gate that only grown animals can pass, one way only. | Two matching fence gates and an iron ingot make **two**. |
-| **Baby Gate** | A flap in a run that only young animals can push through, one way only. | Two matching fence gates, an iron ingot and a milk bucket make **two**. |
+| **Adult Gate** | A farm gate that only grown animals can pass, one way only. | Two fence gates stacked between sticks, like a fence gate's own recipe, make **two**. |
+| **Baby Gate** | A flap in a run that only young animals can push through, one way only. | A fence gate between two sticks, under a bar of three sticks: posts, bar and flap. |
 
 All recipes appear in the recipe book once you have one of their ingredients. Pictures of each recipe are in [Recipes](#recipes) at the end.
 
@@ -141,8 +141,8 @@ Add **Lures** (a separate mod) to call animals from further away, for example to
 | **Nursery Trough** | The Breeding Trough with a **milk bucket** in the gap (you get the bucket back). | ![Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/nursery.png) |
 | **Aquatic Breeding Trough** | Prismarine shard, **kelp or a sea pickle**, prismarine shard, over a row of prismarine slabs. | ![Aquatic Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_breeder.png) |
 | **Aquatic Nursery Trough** | The same with a **milk bucket** instead (you get the bucket back). | ![Aquatic Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_nursery.png) |
-| **Adult Gate** ×2 | Two fence gates of the same wood and an iron ingot, anywhere in the grid. Any wood; the gates take its look and name. | ![Adult Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/adult_gate.png) |
-| **Baby Gate** ×2 | Two fence gates of the same wood, an iron ingot and a milk bucket, anywhere in the grid (you get the bucket back). | ![Baby Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/baby_gate.png) |
+| **Adult Gate** ×2 | Stick, fence gate, stick on two rows (two fence gates of the same wood). Any wood; the gates take its look and name. | ![Adult Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/adult_gate.png) |
+| **Baby Gate** | Three sticks across the top; stick, fence gate, stick below. Any wood; the gate takes its look and name. | ![Baby Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/baby_gate.png) |
 
 The pictures show oak; any wood works.
 
