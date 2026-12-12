@@ -40,8 +40,10 @@ public class LureBlock extends BaseEntityBlock {
 	/** Nothing lure-like above: this block wears the cap. */
 	public static final BooleanProperty TOP = BooleanProperty.create("top");
 
-	private static final VoxelShape POST = Block.box(6, 0, 6, 10, 16, 10);
-	private static final VoxelShape POST_TOP = Shapes.or(Block.box(6, 0, 6, 10, 13, 10), Block.box(5, 13, 5, 11, 16, 11));
+	// Each block has a wide collar near its top that its frames hang from, pushed out clear of the post and of each other;
+	// the top block's collar is a bigger overhanging cap (owner, 2026-12-12).
+	private static final VoxelShape POST = Shapes.or(Block.box(6, 0, 6, 10, 16, 10), Block.box(2, 13, 2, 14, 15, 14));
+	private static final VoxelShape POST_TOP = Shapes.or(Block.box(6, 0, 6, 10, 13, 10), Block.box(1, 13, 1, 15, 15, 15), Block.box(4, 15, 4, 12, 16, 12));
 
 	public LureBlock(Properties props) {
 		super(props);
