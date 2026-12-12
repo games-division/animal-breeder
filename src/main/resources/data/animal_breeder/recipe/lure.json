@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:lead",
+    "#minecraft:wooden_fences",
+    "minecraft:item_frame"
+  ],
+  "result": {
+    "id": "animal_breeder:lure",
+    "count": 1
+  }
+}

@@ -4,6 +4,7 @@
     "animal_breeder:breeder",
     "animal_breeder:nursery",
     "animal_breeder:adult_gate",
-    "animal_breeder:baby_gate"
+    "animal_breeder:baby_gate",
+    "animal_breeder:lure"
   ]
 }

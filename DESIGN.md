@@ -73,6 +73,15 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   there can rate the gate open for allowed animals and blocked for the rest, so allowed animals plan routes through it
   and the others don't try. Risk resolved, pending a test.
 
+## 4b. Lure (owner, 2026-12-12; built in 0.6.0)
+
+- Problem: troughs only draw animals within 8 blocks, so animals in another paddock never come to a gate.
+- A **Lure** block holds one item (as a frame: key item or food). **Periodically** (every 30 s, so animals don't swarm
+  it) it calls **one** matching animal, the **furthest within 32 blocks**, so it can pull animals back from other
+  paddocks (owner: "otherwise the closer animals will stay where they are").
+- An animal making no headway for 20 s is skipped for 5 min and the next furthest is called.
+- Recipe: lead + wooden fence + item frame.
+
 ## 5. Decided 2026-12-12 (owner)
 
 - **Breeder recipe:** a half barrel, shaped like a boat (planks in a U) with **slabs along the bottom row** and a

@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.6.0 (2026-12-12)
+- **Lure**: a post with a tray (lead + wooden fence + item frame). Put an item on the tray (right-click) to choose what it calls: an animal's key item, or any item for the animals that eat it. Every 30 seconds it calls one of them, the furthest within 32 blocks, to walk to it, through gates that let it pass; so animals can be drawn back from other paddocks. An animal that can't get there (a gate that won't let it through) is given up on for 5 minutes and the next furthest is called. Animals on leads, ridden or told to sit are left alone. Right-clicking with an empty hand takes the item back and shows what it's doing.
+
 ## 0.5.3 (2026-12-12)
 - **Gates are easier to click and break**: a shut gate's outline is now as thick as a vanilla fence gate's across its whole width (it was a thin strip), and an open gate's covers its post and the swung panel (it was only the post).
 
