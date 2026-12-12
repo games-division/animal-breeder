@@ -44,11 +44,24 @@ public class GateBlockEntity extends BlockEntity implements Frames.Holder {
 	}
 
 	private int timer;
+	/** Opened by a player: stays open (and lets players through) until a player shuts it. */
+	private boolean playerOpen;
+
+	public boolean playerOpen() {
+		return playerOpen;
+	}
+
+	public void setPlayerOpen(boolean on) {
+		if (playerOpen != on) {
+			playerOpen = on;
+			setChanged();
+		}
+	}
 
 	/** Open the gate (a pair together) while an animal it lets through is near, shut it when none is. */
 	void serverTick(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
-		if (++timer % 5 != 0 || !(state.getBlock() instanceof GateBlock gate)) {
-			return;
+		if (++timer % 5 != 0 || !(state.getBlock() instanceof GateBlock gate) || playerOpen) {
+			return; // held open by a player
 		}
 		boolean paired = GateBlock.isPaired(level, pos, state);
 		if (paired && state.getValue(GateBlock.HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT) {
@@ -73,12 +86,16 @@ public class GateBlockEntity extends BlockEntity implements Frames.Holder {
 	protected void saveAdditional(ValueOutput out) {
 		super.saveAdditional(out);
 		frames.save(out);
+		if (playerOpen) {
+			out.putBoolean("player_open", true);
+		}
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput in) {
 		super.loadAdditional(in);
 		frames.load(in);
+		playerOpen = in.getBooleanOr("player_open", false);
 	}
 
 	@Override

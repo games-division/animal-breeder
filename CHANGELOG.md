@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.5.2 (2026-12-12)
+- **Players can open and shut gates**: right-click a gate with an empty hand to swing it open (both of a pair) and walk through; right-click again to shut it. A gate a player opens stays open until a player shuts it. Animals still only pass as the gate allows (age, frames, one way), even while it's held open. Clicking a frame still works the frame.
+
 ## 0.5.1 (2026-12-12)
 - **Gates are placed like doors and work one way**: a gate opens the way you face when you place it, and its hinge post goes on the side of the block you click. Animals only cross the way it opens, so grown animals can't wander back through an Adult Gate and young ones can't go back through a Baby Gate. Place one beside a gate facing the same way and it takes the other hinge so the two meet in the middle; two side by side like that open together. A single gate works on its own.
 

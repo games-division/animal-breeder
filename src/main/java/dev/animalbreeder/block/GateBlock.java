@@ -212,6 +212,9 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
 		if (ctx instanceof EntityCollisionContext ec && ec.getEntity() != null) {
+			if (ec.getEntity() instanceof Player && state.getValue(OPEN) && level.getBlockEntity(pos) instanceof GateBlockEntity be && be.playerOpen()) {
+				return post(state); // held open by a player: players walk through (past its post)
+			}
 			return allows(level, pos, ec.getEntity()) ? Shapes.empty() : CLOSED.get(state.getValue(FACING));
 		}
 		return state.getValue(OPEN) ? Shapes.empty() : CLOSED.get(state.getValue(FACING));
@@ -222,12 +225,29 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 		return post(state);
 	}
 
-	// ---- interaction: never opens by hand; frames as on troughs ---------------------------------------------
+	// ---- interaction: frames as on troughs; a player opens and shuts it by hand --------------------------------
 
+	/**
+	 * Frames first (take an item out, sneak to take an empty frame off); otherwise a player opens or shuts the gate (a
+	 * pair together), to try its direction and walk through (owner, 2026-12-12). A gate a player opened stays open until
+	 * a player shuts it; animals still pass only as the gate allows.
+	 */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		InteractionResult r = Frames.useEmptyHand(level, pos, player, hit.getDirection());
-		return r != null ? r : InteractionResult.PASS;
+		if (r != null) {
+			return r;
+		}
+		if (level instanceof ServerLevel sl) {
+			boolean open = !state.getValue(OPEN);
+			for (BlockPos p : isPaired(level, pos, state) ? new BlockPos[]{pos, partnerPos(pos, state)} : new BlockPos[]{pos}) {
+				if (level.getBlockEntity(p) instanceof GateBlockEntity be) {
+					be.setPlayerOpen(open);
+				}
+			}
+			setOpen(sl, pos, state, open);
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

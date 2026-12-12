@@ -50,6 +50,8 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 - **Single blocks that pair** (owner, 2026-12-12, 0.5.0; was one item placing two blocks): a lone gate is a one-wide
   gate; a matching gate placed beside it (same kind, same facing) pairs into the double gate, each half hung on its own
   outer post, "French door style". Sneak-place to stop pairing. Recipes make 2.
+- **Players open and shut it by hand** (owner, 2026-12-12, 0.5.2), to try its direction and walk through; it stays
+  open until shut; animal rules still apply while it's open.
 - **Opens only for allowed animals** (its age, and its frames' animals if any hold an item): swings open when one is
   near, shuts behind it. Players and other animals are always blocked (collision is per entity).
 - Frames on its faces filter, as on troughs. Fences connect (it's built on the fence gate).
