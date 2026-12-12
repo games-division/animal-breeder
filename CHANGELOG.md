@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.5.3 (2026-12-12)
+- **Gates are easier to click and break**: a shut gate's outline is now as thick as a vanilla fence gate's across its whole width (it was a thin strip), and an open gate's covers its post and the swung panel (it was only the post).
+
 ## 0.5.2 (2026-12-12)
 - **Players can open and shut gates**: right-click a gate with an empty hand to swing it open (both of a pair) and walk through; right-click again to shut it. A gate a player opens stays open until a player shuts it. Animals still only pass as the gate allows (age, frames, one way), even while it's held open. Clicking a frame still works the frame.
 

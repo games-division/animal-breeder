@@ -175,6 +175,8 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	private static final Map<Direction, VoxelShape> CLOSED_OUTLINE = new EnumMap<>(Direction.class);
 	private static final Map<Direction, VoxelShape> POST_LEFT = new EnumMap<>(Direction.class);
 	private static final Map<Direction, VoxelShape> POST_RIGHT = new EnumMap<>(Direction.class);
+	private static final Map<Direction, VoxelShape> OPEN_LEFT = new EnumMap<>(Direction.class);
+	private static final Map<Direction, VoxelShape> OPEN_RIGHT = new EnumMap<>(Direction.class);
 
 	/** A box given for facing south (gate along X, swinging towards +Z), turned to {@code facing}. */
 	private static VoxelShape box(Direction facing, double x0, double y0, double z0, double x1, double y1, double z1) {
@@ -189,7 +191,9 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	static {
 		for (Direction f : Direction.Plane.HORIZONTAL) {
 			CLOSED.put(f, box(f, 0, 0, 6, 16, 24, 10));
-			CLOSED_OUTLINE.put(f, box(f, 0, 0, 7, 16, 16, 9));
+			CLOSED_OUTLINE.put(f, box(f, 0, 0, 6, 16, 16, 10)); // as thick as a fence gate's, easy to click
+			OPEN_LEFT.put(f, Shapes.or(box(f, 14, 0, 6, 16, 16, 10), box(f, 12, 0, 6, 14, 16, 16))); // post + swung panel
+			OPEN_RIGHT.put(f, Shapes.or(box(f, 0, 0, 6, 2, 16, 10), box(f, 2, 0, 6, 4, 16, 16)));
 			POST_LEFT.put(f, box(f, 14, 0, 6, 16, 16, 10)); // LEFT half: post on its east side when facing south
 			POST_RIGHT.put(f, box(f, 0, 0, 6, 2, 16, 10));
 		}
@@ -201,7 +205,10 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-		return state.getValue(OPEN) ? post(state) : CLOSED_OUTLINE.get(state.getValue(FACING));
+		if (!state.getValue(OPEN)) {
+			return CLOSED_OUTLINE.get(state.getValue(FACING));
+		}
+		return (state.getValue(HINGE) == DoorHingeSide.LEFT ? OPEN_LEFT : OPEN_RIGHT).get(state.getValue(FACING));
 	}
 
 	/**
