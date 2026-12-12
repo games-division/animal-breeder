@@ -114,6 +114,10 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 			}
 		}
 
+		if (!nursery) {
+			breedIdlePets(level, animals);
+		}
+
 		for (Animal a : animals) {
 			if (!allows(a, partner)) {
 				continue;
@@ -156,13 +160,33 @@ public class FeederBlockEntity extends RandomizableContainerBlockEntity implemen
 		}
 	}
 
+	/**
+	 * Tamed pets (wolves, cats...) whose owner is away hold still (vanilla's sit goal outranks breeding), so two fed by
+	 * the trough would never walk to each other. Pair any two of a kind that are in love within 4 blocks, as vanilla's
+	 * breed goal would once they met.
+	 */
+	private static void breedIdlePets(ServerLevel level, List<Animal> animals) {
+		for (Animal a : animals) {
+			if (!(a instanceof TamableAnimal) || !a.isInLove() || a.getAge() != 0) {
+				continue;
+			}
+			for (Animal b : animals) {
+				if (b != a && b.getType() == a.getType() && b.isInLove() && b.getAge() == 0 && a.distanceToSqr(b) <= 16
+						&& !((TamableAnimal) a).isOrderedToSit() && !((TamableAnimal) b).isOrderedToSit()) { // vanilla's canMate also refuses a pet sitting idle
+					a.spawnChildFromBreeding(level, b);
+					break;
+				}
+			}
+		}
+	}
+
 	/** Adult, not cooling down, not in love, and tamed if vanilla breeding needs it. */
 	private static boolean readyToBreed(Animal a) {
 		if (a.isBaby() || a.getAge() != 0 || !a.canFallInLove()) {
 			return false;
 		}
-		if (a instanceof TamableAnimal t && !t.isTame()) {
-			return false;
+		if (a instanceof TamableAnimal t && (!t.isTame() || t.isOrderedToSit())) {
+			return false; // vanilla breeds tamed pets only; one told to sit stays put
 		}
 		return !(a instanceof AbstractHorse h) || h.getType() == EntityTypes.CAMEL || h.isTamed();
 	}

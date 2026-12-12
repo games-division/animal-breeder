@@ -19,6 +19,11 @@ import net.minecraft.world.level.pathfinder.Path;
  */
 public final class FeedGoal extends Goal {
 	public static final int PRIORITY = 3;
+	/**
+	 * Tamed pets (wolves, cats...) whose owner isn't near hold still through vanilla's sit goal (priority 2), so for them
+	 * the goal runs at 1. A pet ordered to sit is never called (see FeederBlockEntity.readyToBreed).
+	 */
+	public static final int PET_PRIORITY = 1;
 
 	private record Want(BlockPos pos, long until) {}
 
@@ -45,6 +50,9 @@ public final class FeedGoal extends Goal {
 	}
 
 	private BlockPos wanted() {
+		if (animal instanceof net.minecraft.world.entity.TamableAnimal t && t.isOrderedToSit()) {
+			return null;
+		}
 		Want w = WANTS.get(animal);
 		if (w == null || animal.level().getGameTime() > w.until) {
 			return null;

@@ -2,6 +2,10 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.3.1 (2026-12-12)
+- **Tamed pets breed at a trough** (wolves, cats): a pet whose owner is away holds still in vanilla, so it never came to the trough or walked to its partner. A trough now calls tamed pets too, and pairs two in love near it. A pet you've told to sit is left alone.
+- Tested every breedable animal with a Breeder: cow, mooshroom, sheep, goat, pig, rabbit, chicken, horse, donkey, llama, wolf, cat, ocelot, camel, axolotl, bee, fox, strider and armadillo all bred.
+
 ## 0.3.0 (2026-12-12)
 - **Adult Gate and Baby Gate**: double farm gates, two blocks wide, each half hung on its own post. A gate swings open only for the animals it lets through (grown ones, or young ones) and shuts behind them; players and every other animal are blocked even while it's open. Fences join its posts. Frames fit on its faces (sneak + right-click with an item frame) to let only certain animals through, as on troughs. Recipes: two fence gates and an iron ingot (Adult Gate); the same plus a milk bucket (Baby Gate).
 - **Animals walk to troughs reliably**: a trough now gives the animals it wants a proper "go to the trough" behaviour, stronger than wandering or following a parent, so they take routes through gates and aren't pulled away. Young animals a Nursery is calling no longer follow their mother back out.

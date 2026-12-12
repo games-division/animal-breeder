@@ -40,7 +40,8 @@ public final class AnimalBreeder implements ModInitializer {
 		java.util.Set<net.minecraft.world.entity.Entity> withGoal = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof net.minecraft.world.entity.animal.Animal a && withGoal.add(a)) {
-				((dev.animalbreeder.mixin.MobAccessor) a).animalBreeder$goals().addGoal(dev.animalbreeder.ai.FeedGoal.PRIORITY, new dev.animalbreeder.ai.FeedGoal(a));
+				((dev.animalbreeder.mixin.MobAccessor) a).animalBreeder$goals().addGoal(a instanceof net.minecraft.world.entity.TamableAnimal ? dev.animalbreeder.ai.FeedGoal.PET_PRIORITY : dev.animalbreeder.ai.FeedGoal.PRIORITY,
+						new dev.animalbreeder.ai.FeedGoal(a));
 			}
 		});
 		LOGGER.info("Animal Breeder loaded");
