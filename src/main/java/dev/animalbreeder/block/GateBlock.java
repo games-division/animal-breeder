@@ -65,7 +65,7 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 	private final Kind kind;
 
 	public GateBlock(Properties props, Kind kind) {
-		super(kind == Kind.ADULT ? WoodType.SPRUCE : WoodType.BIRCH, props);
+		super(WoodType.OAK, props); // the timber you see is the block entity's (any wood); this only picks sounds
 		this.kind = kind;
 		registerDefaultState(defaultBlockState().setValue(HINGE, DoorHingeSide.LEFT));
 	}
@@ -271,13 +271,21 @@ public class GateBlock extends FenceGateBlock implements EntityBlock {
 
 	/** Frames go on the gate's two faces (the ones you look at it through). */
 	public static boolean canFrame(BlockState state, Direction face) {
+		if (state.hasProperty(FlapGateBlock.HALF) && state.getValue(FlapGateBlock.HALF) != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+			return false;
+		}
 		return !state.getValue(OPEN) && face.getAxis().isHorizontal() && face.getAxis() == state.getValue(FACING).getAxis();
 	}
 
 	// ---- opening -------------------------------------------------------------------------------------------
 
+	/** Does this block's entity run the gate (open / shut it)? A gate's own; the flap's lower half. */
+	boolean runsTick(BlockState state) {
+		return true;
+	}
+
 	/** Open both halves (with the gate sound) or shut them. Called by the LEFT half's block entity. */
-	static void setOpen(ServerLevel level, BlockPos pos, BlockState state, boolean open) {
+	void setOpen(ServerLevel level, BlockPos pos, BlockState state, boolean open) {
 		if (state.getValue(OPEN) == open) {
 			return;
 		}

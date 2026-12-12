@@ -39,7 +39,7 @@ public final class ModBlocks {
 	public static final Block ADULT_GATE = registerBlock("adult_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.ADULT));
 	public static final Item ADULT_GATE_ITEM = registerItem("adult_gate", ADULT_GATE);
 
-	public static final Block BABY_GATE = registerBlock("baby_gate", p -> new dev.animalbreeder.block.GateBlock(p, dev.animalbreeder.block.GateBlock.Kind.BABY));
+	public static final Block BABY_GATE = registerBlock("baby_gate", dev.animalbreeder.block.FlapGateBlock::new);
 	public static final Item BABY_GATE_ITEM = registerItem("baby_gate", BABY_GATE);
 
 	private static BlockBehaviour.Properties props() {

@@ -18,5 +18,18 @@
   "status.animal_breeder.lure_no_frames": "Lure (calls %s animals): no frames with items yet",
   "status.animal_breeder.lure_calls": "Lure calls %s animals:",
   "status.animal_breeder.lure_group": "[%s: %s blocks]",
-  "status.animal_breeder.lure_calls_boosted": "Lure (redstone boost, double reach) calls %s animals:"
+  "status.animal_breeder.lure_calls_boosted": "Lure (redstone boost, double reach) calls %s animals:",
+  "item.animal_breeder.in_wood": "%s %s",
+  "wood.animal_breeder.oak": "Oak",
+  "wood.animal_breeder.spruce": "Spruce",
+  "wood.animal_breeder.birch": "Birch",
+  "wood.animal_breeder.jungle": "Jungle",
+  "wood.animal_breeder.acacia": "Acacia",
+  "wood.animal_breeder.dark_oak": "Dark Oak",
+  "wood.animal_breeder.mangrove": "Mangrove",
+  "wood.animal_breeder.cherry": "Cherry",
+  "wood.animal_breeder.pale_oak": "Pale Oak",
+  "wood.animal_breeder.bamboo": "Bamboo",
+  "wood.animal_breeder.crimson": "Crimson",
+  "wood.animal_breeder.warped": "Warped"
 }

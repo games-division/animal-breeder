@@ -73,6 +73,14 @@ the breeding pen walk through to the nursery; an adults-only gate out of the nur
   there can rate the gate open for allowed animals and blocked for the rest, so allowed animals plan routes through it
   and the others don't try. Risk resolved, pending a test.
 
+## 4c. Gate timber and the baby flap (owner, 2026-12-12; 0.8.0)
+
+- Gates come in **any wood** (the fence gate they're made from); the timber is block-entity data, drawn by the
+  renderer (no per-wood blocks or states). Names follow the wood.
+- **Baby Gate = a flap in a run**: 1 wide, reserves 2 blocks, looks 1.5 high; two posts, top bar, flap hanging from
+  the bar that lifts up and out for allowed young animals, one way. Frames on the flap. Adult Gate unchanged.
+- Lures: **empty frames amplify** every item group (+8 each).
+
 ## 4b. Lure (owner, 2026-12-12; built in 0.6.0)
 
 - Problem: troughs only draw animals within 8 blocks, so animals in another paddock never come to a gate.

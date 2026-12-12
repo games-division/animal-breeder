@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "animal_breeder:baby_gate_mangrove"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_fence_gate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:mangrove_fence_gate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fence_gate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "animal_breeder:baby_gate_mangrove"
+    ]
+  }
+}

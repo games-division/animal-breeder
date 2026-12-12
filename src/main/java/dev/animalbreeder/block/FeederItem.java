@@ -12,4 +12,15 @@ public class FeederItem extends BlockItem {
 		super(block, props);
 	}
 
+	/** Gates are named for their timber: "Spruce Adult Gate". */
+	@Override
+	public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+		String wood = stack.get(dev.animalbreeder.registry.ModComponents.WOOD);
+		if (wood != null) {
+			return net.minecraft.network.chat.Component.translatable("item.animal_breeder.in_wood",
+					net.minecraft.network.chat.Component.translatable("wood.animal_breeder." + wood), super.getName(stack));
+		}
+		return super.getName(stack);
+	}
+
 }

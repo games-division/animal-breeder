@@ -2,6 +2,11 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.8.0 (2026-12-12)
+- **Gates in any wood**: Adult and Baby Gates are made from any fence gate (oak, spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson, warped) and take its timber, named to match ("Spruce Adult Gate"). Each wood has its own recipe in the recipe book, unlocked by holding that fence gate.
+- **The Baby Gate is now a flap in a run**: one block wide, two blocks of space but 1.5 blocks to look at: two posts, a bar across their tops and a flap hanging from it. A young animal it lets through pushes the flap up and out of the way, one way only. Frames go on the flap. (The Adult Gate keeps its hinged, pairing design.) Baby Gates placed before 0.8.0 need placing again.
+- **Empty frames amplify lures**: every empty frame on a lure adds its 8 blocks to each item group, so wheat plus three empty frames calls cows from 32 blocks.
+
 ## 0.7.3 (2026-12-12)
 - **Hitting a frame knocks the frame, not the block**: left-clicking a frame on a trough, gate or lure takes its item out (then the frame on the next hit), like a vanilla item frame, instead of breaking the whole block. Nothing drops in creative.
 - **Redstone boost for lures**: a lit redstone torch on top of a lure's head doubles the reach of every frame (16 blocks each, up to 64). Power the block under the torch to put it out and switch the boost off.

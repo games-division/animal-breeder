@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "animal_breeder:adult_gate",
+  "ingredients": [
+    "minecraft:warped_fence_gate",
+    "minecraft:warped_fence_gate",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "animal_breeder:adult_gate",
+    "count": 2,
+    "components": {
+      "animal_breeder:wood": "warped"
+    }
+  }
+}

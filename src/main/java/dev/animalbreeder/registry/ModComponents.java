@@ -20,5 +20,15 @@ public final class ModComponents {
 					.persistent(BuiltInRegistries.ITEM.byNameCodec())
 					.networkSynchronized(ByteBufCodecs.registry(Registries.ITEM)).build());
 
+	/** A gate's timber (owner, 2026-12-12: gates in any wood): oak, spruce, birch... Taken from the fence gate it's made from. */
+	public static final DataComponentType<String> WOOD = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			AnimalBreeder.id("wood"), DataComponentType.<String>builder()
+					.persistent(com.mojang.serialization.Codec.STRING)
+					.networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+	/** The timbers a gate can be made of (vanilla fence gates); textures are {@code textures/block/<wood>_planks.png}. */
+	public static final java.util.List<String> WOODS = java.util.List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+			"mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped");
+
 	public static void init() {}
 }

@@ -8,7 +8,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "animal_breeder:adult_gate"
+          "name": "animal_breeder:adult_gate",
+          "modifier": {
+            "source": "block_entity",
+            "include": [
+              "animal_breeder:wood"
+            ],
+            "type": "minecraft:copy_components"
+          }
         }
       ],
       "rolls": 1

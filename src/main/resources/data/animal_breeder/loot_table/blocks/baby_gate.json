@@ -8,7 +8,21 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "animal_breeder:baby_gate"
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "animal_breeder:baby_gate",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "animal_breeder:baby_gate",
+          "modifier": {
+            "source": "block_entity",
+            "include": [
+              "animal_breeder:wood"
+            ],
+            "type": "minecraft:copy_components"
+          }
         }
       ],
       "rolls": 1

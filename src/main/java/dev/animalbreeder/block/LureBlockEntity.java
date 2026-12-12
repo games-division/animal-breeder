@@ -128,8 +128,22 @@ public class LureBlockEntity extends BlockEntity implements Frames.Holder {
 		return above.is(net.minecraft.world.level.block.Blocks.REDSTONE_TORCH) && above.getValue(net.minecraft.world.level.block.RedstoneTorchBlock.LIT);
 	}
 
+	/** Frames on the stack with nothing in them: each one amplifies every item group (owner, 2026-12-12). */
+	private static int emptyFrames(List<LureBlockEntity> stack) {
+		int n = 0;
+		for (LureBlockEntity be : stack) {
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				if (be.frames.has(d) && be.frames.item(d).isEmpty()) {
+					n++;
+				}
+			}
+		}
+		return n;
+	}
+
+	/** Reach for an item group: 8 blocks per frame holding that item and per empty frame, up to 32; doubled by a torch. */
 	private int range(List<LureBlockEntity> stack, int frames) {
-		return Math.min(MAX_RANGE, RANGE_PER_FRAME * frames) * (boosted(stack) ? BOOST : 1);
+		return Math.min(MAX_RANGE, RANGE_PER_FRAME * (frames + emptyFrames(stack))) * (boosted(stack) ? BOOST : 1);
 	}
 
 	// ---- calling -------------------------------------------------------------------------------------------
