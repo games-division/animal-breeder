@@ -2,6 +2,9 @@
 
 Animal Breeder for Minecraft 26.3 (Fabric). Requires Fabric Loader 0.20.1+, Fabric API and Java 25.
 
+## 0.5.0 (2026-12-12)
+- **Gates are single blocks that pair up**: an Adult or Baby Gate is one block and works on its own as a one-wide gate. Place a second matching gate beside it, facing the same way, and the two join into the double farm gate (like chests); sneak to place one without joining. Breaking one half leaves the other as a single gate. A recipe now makes two gates. Gates placed before 0.5.0 come back as single gates.
+
 ## 0.4.1 (2026-12-12)
 - **Fixed the gates having no model** (no icon in the inventory, the missing-texture block in the world): their model files were malformed.
 - **Troughs are placed across your view**, so you see a new trough's long side rather than its end. Placing one against the end of another still continues that trough.

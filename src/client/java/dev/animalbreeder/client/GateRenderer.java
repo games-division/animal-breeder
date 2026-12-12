@@ -32,7 +32,6 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, 
 		final ItemStackRenderState[] items = {new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState()};
 		final boolean[] framed = new boolean[4];
 		boolean open;
-		boolean left;
 	}
 
 	@Override
@@ -44,7 +43,7 @@ public final class GateRenderer implements BlockEntityRenderer<GateBlockEntity, 
 	public void extractRenderState(GateBlockEntity be, State s, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderState.extractBase(be, s, crumbling);
 		s.open = be.getBlockState().getValue(FenceGateBlock.OPEN);
-		s.left = be.getBlockState().getValue(dev.animalbreeder.block.GateBlock.HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT;
+
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			int i = d.get2DDataValue();
 			s.framed[i] = be.frames().has(d);
