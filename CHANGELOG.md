@@ -4,6 +4,7 @@ Mob Breeder (was Animal Breeder) for Minecraft 26.4 and 26.3 (Fabric). Requires 
 
 ## 0.9.6 (2026-12-13)
 - **Trough recipes are two rows high, like a boat**: planks (or prismarine shards) with the gap or centre item between them, over a row of slabs. Two fewer planks or shards each.
+- **New gate recipes, shaped like the gates** (no more iron ingot or milk bucket): the Adult Gate is stick, fence gate, stick on two rows (makes two); the Baby Gate is three sticks over stick, fence gate, stick (makes one).
 
 ## 0.9.5 (2026-12-12)
 - **Renamed to Mob Breeder** (it may take in monsters later). Only the name changes: blocks, items, recipes and worlds are unaffected. The jar is now `mob-breeder-<version>.jar`.

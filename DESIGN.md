@@ -60,7 +60,9 @@ Built **first**, before XP Pipes, so it's ready to produce experience when XP Pi
 - **Opens only for allowed animals** (its age, and its frames' animals if any hold an item): swings open when one is
   near, shuts behind it. Players and other animals are always blocked (collision is per entity).
 - Frames on its faces filter, as on troughs. Fences connect (it's built on the fence gate).
-- Recipes: 2 fence gates + iron ingot (Adult), + milk bucket (Baby).
+- Recipes (owner, 2026-12-13; 0.9.6; were shapeless, 2 fence gates + iron ingot, + milk bucket for the Baby Gate:
+  "lazy", gave no impression of the gate; the iron meant nothing): shaped to look like the gate. Adult `SGS`/`SGS`
+  (S stick, G fence gate) makes 2; Baby `SSS`/`SGS` (bar over posts and flap) makes 1.
 - Making it work: a per-mob path rating (mixin) so only allowed animals route through; an open gate has no
   context-free collision (vanilla's move control asks that to decide on jumping); troughs give animals a
   "go to the trough" goal at priority 3 (vanilla's follow-parent goal holds no movement flag, so it's also paused for

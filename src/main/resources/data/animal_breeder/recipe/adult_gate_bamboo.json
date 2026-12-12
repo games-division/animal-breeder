@@ -1,11 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "group": "animal_breeder:adult_gate",
-  "ingredients": [
-    "minecraft:bamboo_fence_gate",
-    "minecraft:bamboo_fence_gate",
-    "minecraft:iron_ingot"
+  "key": {
+    "S": "minecraft:stick",
+    "G": "minecraft:bamboo_fence_gate"
+  },
+  "pattern": [
+    "SGS",
+    "SGS"
   ],
   "result": {
     "id": "animal_breeder:adult_gate",

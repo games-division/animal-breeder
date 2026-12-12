@@ -1,16 +1,18 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "group": "animal_breeder:baby_gate",
-  "ingredients": [
-    "minecraft:pale_oak_fence_gate",
-    "minecraft:pale_oak_fence_gate",
-    "minecraft:iron_ingot",
-    "minecraft:milk_bucket"
+  "key": {
+    "S": "minecraft:stick",
+    "G": "minecraft:pale_oak_fence_gate"
+  },
+  "pattern": [
+    "SSS",
+    "SGS"
   ],
   "result": {
     "id": "animal_breeder:baby_gate",
-    "count": 2,
+    "count": 1,
     "components": {
       "animal_breeder:wood": "pale_oak"
     }
