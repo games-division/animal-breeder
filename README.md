@@ -137,12 +137,12 @@ Add **Lures** (a separate mod) to call animals from further away, for example to
 
 | Result | Recipe | Picture |
 |---|---|---|
-| **Breeding Trough** | Two planks with a gap between them, over a row of wooden slabs: two rows, like a boat. Any wood. | ![Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/breeder.png) |
-| **Nursery Trough** | The Breeding Trough with a **milk bucket** in the gap (you get the bucket back). | ![Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/nursery.png) |
-| **Aquatic Breeding Trough** | Prismarine shard, **kelp or a sea pickle**, prismarine shard, over a row of prismarine slabs. | ![Aquatic Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_breeder.png) |
-| **Aquatic Nursery Trough** | The same with a **milk bucket** instead (you get the bucket back). | ![Aquatic Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_nursery.png) |
-| **Adult Gate** ×2 | Stick, fence gate, stick on two rows (two fence gates of the same wood). Any wood; the gates take its look and name. | ![Adult Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/adult_gate.png) |
-| **Baby Gate** | Three sticks across the top; stick, fence gate, stick below. Any wood; the gate takes its look and name. | ![Baby Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/baby_gate.png) |
+| **Breeding Trough** | Two planks with a gap between them, over a row of wooden slabs: two rows, like a boat. Any wood. | ![Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/breeder-bd924e58.png) |
+| **Nursery Trough** | The Breeding Trough with a **milk bucket** in the gap (you get the bucket back). | ![Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/nursery-82f2686a.png) |
+| **Aquatic Breeding Trough** | Prismarine shard, **kelp or a sea pickle**, prismarine shard, over a row of prismarine slabs. | ![Aquatic Breeding Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_breeder-29285a6b.png) |
+| **Aquatic Nursery Trough** | The same with a **milk bucket** instead (you get the bucket back). | ![Aquatic Nursery Trough recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/aquatic_nursery-2a0079f9.png) |
+| **Adult Gate** ×2 | Stick, fence gate, stick on two rows (two fence gates of the same wood). Any wood; the gates take its look and name. | ![Adult Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/adult_gate-165dd140.png) |
+| **Baby Gate** | Three sticks across the top; stick, fence gate, stick below. Any wood; the gate takes its look and name. | ![Baby Gate recipe](https://raw.githubusercontent.com/games-division/animal-breeder/main/docs/recipes/baby_gate-6cfe8b85.png) |
 
 The pictures show oak; any wood works.
 
