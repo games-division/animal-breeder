@@ -148,9 +148,14 @@ The pictures show oak; any wood works.
 
 ---
 
-## Works well with
+## Better together
 
-- **Lures**: posts that call animals (and monsters) from up to 64 blocks away. They work through Mob Breeder's gates.
-- **Sorting Pipes**: pipe food straight into troughs.
+**Sorting Pipes**, **Mob Breeder** and **Lures** are made to work as one farm. Each stands on its own; together they run the whole job, from the field to the storage chest.
+
+- **Lures + Mob Breeder**: lures call animals in from up to 64 blocks away and walk them through Mob Breeder's one-way gates to the troughs, so grown animals come back from the fields to the breeding pen by themselves. Both read the same key items from their frames.
+- **Sorting Pipes + Mob Breeder**: troughs are containers, so pipes keep them fed. Run a line from your farm's storage and give the exit into each trough an Allow filter of that animal's food.
+- **Lures + Sorting Pipes**: put a monster's drop in a lure's frame to pull that monster into your trap, catch the loot with a hopper, and pipe it off to sorted chests.
+
+**A farm that runs itself**: lures bring the animals in, pipes fill the troughs, the troughs breed them, and the gates sort the young from the grown.
 
 Licence: MPL-2.0.
